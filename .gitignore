@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+data/*.db
+data/uploads/
+models/*.pt
+models/*.joblib
+.venv/
