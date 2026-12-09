@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BanjirAI Flood Desk</title>
+<meta name="claude:search" content="A full website for BanjirAI, an AI-verified citizen flood reporting system for Malaysia that supports SDG 11.5. It has a flooded-street illustration, the problem and users, a live responder desk with a report plot, risk areas and a review queue, a phone chat where residents send a flood report, how the AI works, and the SDG links. Similar to a disaster map, crisis dashboard or civic tech landing page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* VOICE civic tech website: calm, clear, serious about lives
+   IDEA a river flood gauge: the painted level marks become the severity scale everywhere
+   PICTURE hero street scene with water at waist level and a gauge pole; live desk plot below
+   COLOUR river blue band, white page, level scale pale blue to red, red only for alerts
+   TYPE Outfit for titles and figures, Inter for text
+   LAYOUT laptop: nav, hero scene with title in its sky; sections as full-width bands; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08131c);--ink:light-dark(#0d1b26,#e6eef4);--mute:light-dark(#4d5f6c,#9db0bd);--line:light-dark(#dbe3e8,#1f3342);--panel:light-dark(#f3f7f9,#0e1f2b);--band:#0b3d5c;--alert:#d62839;--ok:#1c8a5a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:68px}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:10px}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.lede{max-width:64ch;color:var(--mute);margin:0 0 24px}
+button,input,select,textarea{font:inherit;font-size:16px}
+button,.btn{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none;font-weight:500}
+:focus-visible{outline:3px solid #4fb3e8;outline-offset:2px}
+.note{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<script>/* Set this to your BanjirAI server, e.g. "https://banjirai-api.onrender.com". Leave empty for demo mode. */ window.BANJIRAI_API = window.BANJIRAI_API || "";</script>
+
+<style>
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+.logo{font:700 22px Outfit,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:8px}
+.logo svg{width:26px;height:26px}
+.links{display:flex;gap:4px 18px;flex-wrap:wrap}
+.links a{color:var(--mute);text-decoration:none;font-size:15px;padding:6px 0}.links a:hover{color:var(--ink)}
+@media(max-width:600px){.links{width:100%;overflow-x:auto;flex-wrap:nowrap}.links a{flex:none}}
+</style>
+<nav><div class="wrap">
+  <a class="logo" href="#home"><svg viewBox="0 0 26 26"><rect x="11" y="2" width="4" height="22" rx="1" fill="#0b3d5c"/><rect x="11" y="6" width="4" height="3" fill="#d62839"/><rect x="11" y="11" width="4" height="3" fill="#f08a24"/><rect x="11" y="16" width="4" height="3" fill="#2a86c9"/><path d="M1 20q3-3 6 0t6 0 6 0 6 0v6H1z" fill="#4fb3e8"/></svg>BanjirAI</a>
+  <div class="links"><a href="#problem">Problem</a><a href="#desk">Live desk</a><a href="#report">Report a flood</a><a href="#how">How it works</a><a href="#sdg">SDGs</a><a href="#build">Build</a></div>
+</div></nav>
+
+<style>
+.hero{position:relative;background:linear-gradient(#0b3d5c,#16577d 60%,#2b6f93);color:#fff;overflow:hidden}
+.hero .wrap{position:relative;z-index:1;padding:clamp(40px,6vw,88px) max(5vw,16px) 0}
+.hero h1{font-size:clamp(36px,5.2vw,60px);max-width:16ch;text-wrap:balance}
+.hero p{max-width:52ch;color:#d4e7f3;font-size:18px;margin:16px 0 22px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.cta .btn{background:#fff;color:#0b3d5c;border-color:#fff;font-weight:600}.cta .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.scene{display:block;width:100%;height:clamp(220px,30vw,360px);margin-top:-10px}
+.wave{animation:drift 9s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(-40px)}}
+</style>
+<header class="hero" id="home">
+  <div class="wrap">
+    <h1>Fast, verified flood reports that help rescue teams reach people sooner</h1>
+    <p>Residents send a photo. AI checks it, estimates the water level, gives a confidence score and puts it on a live map for responders in Malaysia.</p>
+    <div class="cta"><a class="btn" href="#desk">Open the live desk</a><a class="btn ghost" href="#report">Send a test report</a></div>
+  </div>
+  <svg class="scene" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6a3e"/><stop offset="1" stop-color="#5b4426"/></linearGradient>
+    <g id="house"><rect x="0" y="40" width="120" height="140" fill="#e8eef2"/><rect x="0" y="40" width="40" height="140" fill="#cfd9e0"/><path d="M-10 44 60 0 130 44z" fill="#9c3d2e"/><rect x="20" y="70" width="26" height="30" fill="#2b6f93"/><rect x="72" y="70" width="26" height="30" fill="#2b6f93"/><rect x="48" y="120" width="26" height="60" fill="#5b4426"/></g></defs>
+    <g opacity=".35"><use href="#house" transform="translate(60 120) scale(.8)"/><use href="#house" transform="translate(900 110) scale(.85)"/></g>
+    <use href="#house" transform="translate(200 120)"/><use href="#house" transform="translate(380 140) scale(.9)"/><use href="#house" transform="translate(1000 130)"/>
+    <rect x="700" y="160" width="74" height="40" rx="10" fill="#d62839"/><rect x="712" y="146" width="48" height="22" rx="6" fill="#b51f2e"/><circle cx="716" cy="202" r="12" fill="#222"/><circle cx="758" cy="202" r="12" fill="#222"/>
+    <g transform="translate(600 40)"><rect x="0" y="0" width="16" height="300" fill="#f4f6f7"/><rect x="0" y="60" width="16" height="40" fill="#d62839"/><rect x="0" y="100" width="16" height="40" fill="#f08a24"/><rect x="0" y="140" width="16" height="40" fill="#2a86c9"/><rect x="0" y="180" width="16" height="40" fill="#7cc6e8"/>
+      <text x="26" y="86" fill="#fff" font-size="14" font-family="Inter">Above waist</text><text x="26" y="126" fill="#fff" font-size="14" font-family="Inter">Waist</text><text x="26" y="166" fill="#fff" font-size="14" font-family="Inter">Knee</text><text x="26" y="206" fill="#fff" font-size="14" font-family="Inter">Ankle</text></g>
+    <path class="wave" d="M-60 245q50-14 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0v130h-1400z" fill="url(#wt)" opacity=".92"/>
+    <path class="wave" d="M-60 262q50-10 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0v100h-1400z" fill="#6e5230" opacity=".6"/>
+  </svg>
+</header>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.who{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--panel)}
+.who h3{font-size:22px;margin-bottom:10px}
+.who dt{font-weight:600;font-size:14px;margin-top:10px}.who dd{margin:2px 0 0;color:var(--mute);font-size:15px}
+.gap{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:16px}
+.gap div{border-left:3px solid var(--band);padding-left:12px;font-size:15px}
+</style>
+<section class="band" id="problem"><div class="wrap">
+  <h2>The problem</h2>
+  <p class="lede">During floods, people post photos and messages online, but responders cannot quickly tell which posts are real, recent or urgent. Official warnings cover river basins and districts, not streets.</p>
+  <div class="cols">
+    <div class="who"><h3>Residents</h3><dl><dt>Problem</dt><dd>They do not know which roads are flooded or how deep the water is near them. Rumours and old photos spread.</dd><dt>Need</dt><dd>An easy way to report, and a live view of real conditions nearby.</dd></dl></div>
+    <div class="who"><h3>Responders</h3><dl><dt>Problem</dt><dd>Too many calls and posts at once. Teams can go to the wrong place or arrive late.</dd><dt>Need</dt><dd>Checked reports, sorted by severity, with a confidence score.</dd></dl></div>
+    <div class="who"><h3>Volunteers and NGOs</h3><dl><dt>Problem</dt><dd>Some areas get too much aid while others get none.</dd><dt>Need</dt><dd>A view of where people are trapped or asking for help.</dd></dl></div>
+  </div>
+  <div class="gap"><div><b>First,</b> platforms like PetaBencana.id confirm reports by asking the user, not by checking the photo.</div><div><b>Second,</b> current photo models give one value with no confidence, so officials cannot tell which reports to trust.</div><div><b>Lastly,</b> Malaysia has no AI-based citizen flood reporting system linked to responders.</div></div>
+</div></section>
+
+<style>
+.deskTop{background:var(--band);color:#fff}
+.dtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px}.dtop h2{margin-right:auto}
+.clock{font-size:14px;color:#cfe4f1;font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:18px}
+.kpi{border-top:2px solid rgba(255,255,255,.35);padding-top:8px}.kpi.hot{border-top-color:#ff6b78}
+.kpi .num{font-size:clamp(30px,4vw,42px);font-weight:600}.kpi span{display:block;font-size:14px;color:#cfe4f1}
+.deskTop .note{color:#a9c8db;margin-top:14px}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;height:clamp(340px,50vw,480px);background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.fig.sm{height:clamp(240px,28vw,300px)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{isolation:isolate}#dmap{position:absolute;inset:0}.sea{background:light-dark(#cfe6f3,#0c2433)!important}
+.leaflet-interactive.pulse{animation:pulse 1.6s ease-out 3}
+.okey{display:none;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.okey.on{display:flex}.okey input{padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.fig text{font:12px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 10px}
+.ctrl h3{font-size:22px;margin-right:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{min-height:36px;padding:0 12px;border-radius:18px;font-size:14px;gap:6px}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.replay{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:10px}
+.replay input{flex:1;min-width:160px;accent-color:#0b3d5c}.replay b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.areas{display:grid;gap:10px;margin-top:10px}
+.area{border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;background:var(--bg);color:var(--ink);display:block;width:100%;font-weight:400}
+.area.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.area .lvl{font:600 20px Outfit,sans-serif}.area .row{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mute)}
+.bar{height:8px;border-radius:4px;background:var(--line);margin:8px 0}.bar b{display:block;height:100%;border-radius:4px;transition:width .6s}
+.alertmsg{margin-top:10px;font-size:14px;border-left:3px solid var(--alert);padding:6px 10px;background:color-mix(in srgb,var(--alert) 8%,transparent)}
+.feed{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.feed li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.feed i{width:12px;height:12px;border-radius:50%}.feed .ago{color:var(--mute);white-space:nowrap}
+.feed li.fresh{animation:flash 2s}@keyframes flash{from{background:color-mix(in srgb,#4fb3e8 35%,transparent)}}
+.pulse{animation:pulse 1.6s ease-out 3}@keyframes pulse{from{stroke-width:10;stroke-opacity:.9}to{stroke-width:1.5;stroke-opacity:1}}
+.q{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,22em),1fr));gap:12px;margin-top:12px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;background:var(--bg)}
+.item img,.item .ph{width:72px;height:72px;border-radius:8px;object-fit:cover}.item .ph{display:grid;place-items:center;font-size:12px;color:#fff;text-align:center}
+.item .msg{font-style:italic}.item .why{font-size:14px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.v{border-color:var(--ok);color:var(--ok)}.x{border-color:var(--alert);color:var(--alert)}
+.empty{color:var(--mute);font-size:14px;padding:12px 0}
+#liveChip{font-weight:600;color:#fff}.tag{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:6px}
+.fc{background:var(--panel);border-block:1px solid var(--line)}
+.scen{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin-bottom:20px}
+.scen .presets{display:flex;flex-wrap:wrap;gap:6px}
+.scen .presets button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.scen label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.scen input[type=range]{width:200px;accent-color:#0b3d5c}.scen select,.scen input[type=number]{padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.charts{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px}.card.wide{grid-column:1/-1}
+.card h3{font-size:20px;margin-bottom:4px;text-wrap:balance}.card .fig{background:var(--bg);border:0}.card .fig text{stroke:var(--bg)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin:8px 0}
+.stats div{font-size:13px;color:var(--mute)}.stats b{display:block;font:600 22px Outfit,sans-serif;color:var(--ink);white-space:nowrap}
+</style>
+<section id="desk">
+  <div class="band deskTop"><div class="wrap">
+    <div class="dtop"><h2 id="finding">Live responder desk</h2><span class="clock" id="clock"></span></div>
+    <div class="kpis">
+      <div class="kpi"><div class="num" id="kTotal">0</div><span>reports, last 12 h</span></div>
+      <div class="kpi"><div class="num" id="kVer">0</div><span>verified</span></div>
+      <div class="kpi"><div class="num" id="kRev">0</div><span>waiting for review</span></div>
+      <div class="kpi hot"><div class="num" id="kHigh">0</div><span>High or Severe areas now</span></div>
+      <div class="kpi hot"><div class="num" id="kPeak">–</div><span>river peak, next 48 h</span></div>
+    </div>
+    <p class="note"><span id="liveChip">Connecting…</span> · <label><input type="checkbox" id="showSample" checked> Show sample reports</label> (sample reports around Kota Bharu are made up for the demo; live reports come from people using this site). Updates every 30 s and on every new report.</p>
+  </div></div>
+  <div class="band"><div class="wrap">
+    <div class="main">
+      <div>
+        <div class="ctrl"><h3>Report map</h3><span class="note" id="viewNote">Showing now</span><button type="button" id="fitAll">Fit all reports</button></div>
+        <div class="chips" id="chips" role="group" aria-label="Filter reports"></div>
+        <div class="fig" id="fig"><svg id="plot" role="img" aria-label="Flood reports plotted by location"></svg><div id="dmap" aria-label="Map of flood reports"></div></div>
+        <div class="replay"><button id="play" type="button">▶ Replay last 12 h</button><input type="range" id="back" min="0" max="12" step="0.25" value="12" aria-label="Time shown"><b id="backV">Now</b></div>
+        <p class="note" id="mapNote">Street map where available (OpenStreetMap). Ring = risk area, 500 m (click a risk area to zoom to it). Black outline = waiting for review. Click a pin for details. Drag the time bar to see how the flood grew.</p>
+        <div id="detail" class="note" aria-live="polite"></div>
+      </div>
+      <div>
+        <h3 style="font-size:22px">Risk areas</h3>
+        <p class="note">Score = level weight × AI confidence × time decay (half-life 6 h), summed over verified reports within 0.5 km, × rain factor.</p>
+        <div class="areas" id="areas"></div>
+        <h3 style="font-size:22px;margin-top:24px">Live feed</h3>
+        <ol class="feed" id="feed"></ol>
+      </div>
+    </div>
+  </div></div>
+  <div class="band fc" id="forecast"><div class="wrap">
+    <h2 id="fcTitle">Forecast, next 48 hours</h2>
+    <p class="lede">Pick a rain scenario or set your own. The river and risk forecasts rerun at once and again whenever a new report arrives.</p>
+    <div class="scen">
+      <div class="presets" id="presets"><button type="button" data-p="dry">Dry spell</button><button type="button" data-p="normal">Normal monsoon</button><button type="button" data-p="heavy">Heavy monsoon</button><button type="button" data-p="extreme">Extreme</button></div>
+      <label for="rain">Rain next 24 h: <b id="rainV">60</b> mm<input type="range" id="rain" min="0" max="300" step="5" value="60"></label>
+      <label for="pattern">Rain pattern<select id="pattern"><option value="steady">Steady all day</option><option value="storm">Evening storm</option><option value="surge">Monsoon surge (worse on day 2)</option></select></label>
+      <label for="lvl0">River level now (m)<input type="number" id="lvl0" min="1" max="8" step="0.1" value="3.4"></label>
+    </div>
+    <div class="charts">
+      <div class="card wide"><h3 id="rvTitle">River level forecast</h3>
+        <div class="stats" id="rvStats"></div>
+        <div class="fig sm" id="fRiver"><svg id="cRiver" role="img" aria-label="River level forecast chart"></svg></div>
+        <p class="note">Ensemble of 40 runs of a simple rain-to-river model (lagged linear reservoir) for a sample river station. Blue line = median, shaded band = 10th to 90th percentile, bars at top = hourly rain. Alert 4.0 m, warning 5.0 m and danger 6.0 m are sample thresholds. Replace with JPS station data and the trained forecast model.</p></div>
+      <div class="card"><h3 id="rkTitle">Risk score by area, next 24 h</h3>
+        <div class="fig sm" id="fRisk"><svg id="cRisk" role="img" aria-label="Risk forecast chart"></svg></div>
+        <p class="note">Current score decays (half-life 6 h); expected new reports are added in proportion to forecast rain. Dashed lines = Medium, High and Severe.</p></div>
+      <div class="card"><h3 id="hiTitle">Reports per hour, last 12 h</h3>
+        <div class="fig sm" id="fHist"><svg id="cHist" role="img" aria-label="Reports per hour chart"></svg></div>
+        <p class="note">Stacked by water level. Rejected reports are left out.</p></div>
+    </div>
+  </div></div>
+  <div class="band"><div class="wrap">
+    <h3 style="font-size:22px">Review queue</h3>
+    <p class="note">Reports the AI was unsure about, or that failed a check. An officer (page owner or Editor) verifies or rejects each one; the decision is saved for everyone.</p>
+    <div class="okey" id="okeyRow"><label for="officerKey" class="note">Officer key (needed to verify or reject on the live server)</label><input type="password" id="officerKey" autocomplete="off"></div>
+    <div class="q" id="queue"></div>
+  </div></div>
+</section>
+
+<style>
+.rep{background:var(--panel);border-block:1px solid var(--line)}
+.repg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:40px;align-items:center}
+@media(max-width:860px){.repg{grid-template-columns:minmax(0,1fr)}}
+.steps{margin:0;padding-left:20px}.steps li{margin:8px 0}
+.phone{width:min(100%,360px);margin:0 auto;border:10px solid #10222f;border-radius:36px;background:#e7eef2;overflow:hidden;box-shadow:0 18px 40px rgba(11,61,92,.25)}
+.pbar{background:#0b3d5c;color:#fff;padding:12px 16px;font-weight:600;display:flex;gap:10px;align-items:center}
+.pbar i{width:30px;height:30px;border-radius:50%;background:#4fb3e8;display:inline-block}
+.chat{height:380px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.b{max-width:85%;padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.4;color:#0d1b26;white-space:pre-line}
+.b.bot{background:#fff;align-self:flex-start;border-bottom-left-radius:4px}.b.me{background:#cdeafb;align-self:flex-end;border-bottom-right-radius:4px}
+.b img{display:block;max-width:100%;border-radius:10px;margin-bottom:4px}
+.inp{display:grid;gap:8px;padding:10px;background:#fff;border-top:1px solid #d5dee4}
+.inp textarea,.inp input{width:100%;padding:8px 10px;border:1px solid #cfd9e0;border-radius:10px;background:#fff;color:#0d1b26}
+.inp .r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.inp label{font-size:12px;color:#4d5f6c;display:grid;gap:2px}
+.send{background:#0b3d5c;color:#fff;border-color:#0b3d5c;font-weight:600;justify-content:center}
+.where{display:grid;gap:6px;font-size:12px;color:#4d5f6c}
+.where .pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.mapbtn{background:#e7f3fa;color:#0b3d5c;border-color:#9cc9e2;font-weight:600;min-height:40px;padding:0 10px;font-size:14px}
+.place{font-size:13px;color:#0d1b26;background:#eef6fb;border-radius:8px;padding:6px 8px}
+.place.none{color:#a03030;background:#fbeeee}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(8,19,28,.55);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.mbox{background:var(--bg);color:var(--ink);border-radius:16px;width:min(100%,760px);max-height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
+.mhead{padding:14px 16px 6px}.mhead h3{font-size:22px}
+.msearch{display:flex;gap:8px;padding:0 16px 10px;flex-wrap:wrap}.msearch input{flex:1;min-width:180px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+#pickMap{height:min(58vh,480px);background:light-dark(#cfe6f3,#0c2433)}
+.mfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px}.mfoot span{margin-right:auto;font-size:14px}
+.mfoot .ok{background:#0b3d5c;color:#fff;border-color:#0b3d5c;font-weight:600}
+.leaflet-container{font:13px Inter,sans-serif}.town-lbl{background:transparent;border:0;box-shadow:none;color:#24384a;font-weight:500;padding:0;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.town-lbl::before{display:none}
+</style>
+<section class="band rep" id="report"><div class="wrap repg">
+  <div>
+    <h2>Report a flood in under a minute</h2>
+    <p class="lede">Residents use the app they already have. In the full system this is a Telegram bot. Try it on the phone.</p>
+    <ol class="steps"><li>Attach a photo of the flood near you.</li><li>Write a short message in Malay or English, for example "air paras lutut".</li><li>Type your town or tap 📍 Map and drop a pin where the flood is. No coordinates needed.</li><li>Press Send.</li><li>The bot replies with the status and, if lives are at risk, reminds you to call 999.</li></ol>
+    <p class="note">Live system: Claude's vision model rates the water level in your photo, and the message check and reshared-photo check run in your browser. Saved reports appear on the live desk for everyone with the link, so do not include names, phone numbers or faces. Saving needs a Claude sign-in with Contributor access; with view access you can still run the AI check.</p>
+    <p class="note" id="liveState" aria-live="polite">Connecting to the live database…</p>
+  </div>
+  <div class="phone" role="group" aria-label="BanjirAI bot chat">
+    <div class="pbar"><i></i>BanjirAI Bot</div>
+    <div class="chat" id="chat"><div class="b bot">Selamat datang ke BanjirAI. Hantar gambar banjir, tulis keterangan dan lokasi.
+Welcome. Send a flood photo, a short message and your location.
+Kecemasan / Emergency: 999</div></div>
+    <form class="inp" id="f">
+      <label>Photo<input type="file" id="photo" accept="image/*"></label>
+      <textarea id="msg" rows="2" aria-label="Message">Tolong! Air paras pinggang, warga emas terperangkap</textarea>
+      <div class="where"><span>Where is the flood?</span>
+        <div class="pick"><input type="text" id="town" list="townList" placeholder="Type your town, e.g. Pasir Mas" autocomplete="off" aria-label="Town or area"><button type="button" class="mapbtn" id="openMap">📍 Map</button></div>
+        <datalist id="townList"></datalist>
+        <div class="place none" id="placeTxt">No place chosen yet. Type your town or tap Map.</div>
+        <input type="hidden" id="lat"><input type="hidden" id="lon"></div>
+      <button class="send" type="submit">Send report</button>
+    </form>
+  </div>
+</div></section>
+
+<style>
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:8px 0 28px;counter-reset:s}
+@media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr)}}
+.st{position:relative;padding:16px 16px 16px 0;border-top:4px solid var(--c)}
+@media(max-width:860px){.st{border-top:0;border-left:4px solid var(--c);padding:10px 0 10px 16px}}
+.st b{font:600 18px Outfit,sans-serif;display:block;margin-bottom:4px}.st span{font-size:15px;color:var(--mute)}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}
+</style>
+<section class="band" id="how"><div class="wrap">
+  <h2>How the AI decides</h2>
+  <p class="lede">Every report passes through five stations. Uncertain or suspicious reports always go to a person.</p>
+  <div class="flow">
+    <div class="st" style="--c:#7cc6e8"><b>1. Intake</b><span>Photo, message and location from Telegram or the web form.</span></div>
+    <div class="st" style="--c:#2a86c9"><b>2. Photo model</b><span>A CNN rates the level, with MC dropout and temperature scaling for calibrated confidence and Grad-CAM. On this website Claude vision does this step until FloodNet is trained.</span></div>
+    <div class="st" style="--c:#f08a24"><b>3. Checks</b><span>Perceptual hash for reshares, EXIF time for old photos, optional AI-generated image detector, text vs image agreement.</span></div>
+    <div class="st" style="--c:#d62839"><b>4. Decision</b><span>Verified, needs review, or rejected.</span></div>
+    <div class="st" style="--c:#0b3d5c"><b>5. Risk and alert</b><span>Verified reports within 0.5 km form risk areas. Rain forecast raises the score. Alerts go out in Malay and English.</span></div>
+  </div>
+  <h3 style="font-size:22px;margin-bottom:8px">How we measure it</h3>
+  <div class="tbl"><table><thead><tr><th>Part</th><th>Metric</th></tr></thead><tbody>
+    <tr><td>Severity classifier</td><td>Accuracy, macro-F1, confusion matrix</td></tr>
+    <tr><td>Trust</td><td>Expected Calibration Error before and after temperature scaling</td></tr>
+    <tr><td>Uncertainty</td><td>How well entropy catches wrong predictions (AUROC)</td></tr>
+    <tr><td>Forensics</td><td>Recall on reshared and AI-generated flood photos</td></tr>
+    <tr><td>Next-day forecast</td><td>ROC-AUC, PR-AUC, Brier score on later years</td></tr>
+    <tr><td>System</td><td>Time from report to map</td></tr></tbody></table></div>
+</div></section>
+
+<style>
+.sdgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:860px){.sdgs{grid-template-columns:minmax(0,1fr)}}
+.sdg{border-radius:14px;padding:22px;color:#fff;background:var(--c)}
+.sdg .num{font-size:44px;font-weight:700}.sdg h3{font-size:20px;margin:6px 0 8px}.sdg p{margin:0;font-size:15px;color:rgba(255,255,255,.92)}
+.sdg.main{outline:4px solid var(--ink);outline-offset:3px}
+</style>
+<section class="band" id="sdg" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
+  <h2>Sustainable Development Goals</h2>
+  <p class="lede">BanjirAI mainly serves SDG 11, Target 11.5, and supports two more.</p>
+  <div class="sdgs">
+    <div class="sdg main" style="--c:#c76c0d"><div class="num">11.5</div><h3>Sustainable cities and communities (main)</h3><p>Reduce deaths and economic losses from disasters. Faster, checked reports help rescue teams reach people sooner.</p></div>
+    <div class="sdg" style="--c:#3f7e44"><div class="num">13.1</div><h3>Climate action</h3><p>Strengthen resilience to climate-related hazards. Communities get a better tool for worsening floods.</p></div>
+    <div class="sdg" style="--c:#c4501a"><div class="num">9.c</div><h3>Industry, innovation and infrastructure</h3><p>Increase access to ICT. The tool works on common apps like Telegram.</p></div>
+  </div>
+</div></section>
+
+<style>
+.bg{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px}
+.bg div{border:1px solid var(--line);border-radius:12px;padding:16px}.bg b{display:block;margin-bottom:4px}.bg span{font-size:15px;color:var(--mute)}
+footer{background:#0b3d5c;color:#cfe4f1}footer a{color:#fff}
+</style>
+<section class="band" id="build"><div class="wrap">
+  <h2>What is built, and what comes next</h2>
+  <p class="lede">The full system is a Python package. This website shows the responder desk and the reporting flow.</p>
+  <div class="bg">
+    <div><b>Built</b><span>FloodNet photo model with calibration, MC dropout, Grad-CAM, forensics, text analysis, risk clustering, next-day station forecast, FastAPI, Telegram bot, Streamlit dashboard.</span></div>
+    <div><b>Data needed</b><span>Labelled Malaysian flood photos (Kelantan, Terengganu, Klang Valley) and JPS station history for the forecast model.</span></div>
+    <div><b>Next</b><span>Train on real photos, add WhatsApp intake, move to PostgreSQL with PostGIS, pilot with one district disaster committee.</span></div>
+    <div><b>Limits</b><span>Rain and risk thresholds are starting values to be set with MetMalaysia and JPS. A person reviews every uncertain report.</span></div>
+  </div>
+</div></section>
+<div class="modal" id="mapModal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mbox">
+    <div class="mhead"><h3 id="mTitle">Tap where the flood is</h3><p class="note" style="margin:4px 0 0">Zoom in with two fingers or the + button. Tap the map to drop the pin. Town names help you find your place.</p></div>
+    <div class="msearch"><input type="text" id="mTown" list="townList" placeholder="Jump to a town, e.g. Kuala Krai" aria-label="Jump to town"><button type="button" id="mGo">Go</button></div>
+    <div id="pickMap"></div>
+    <div class="mfoot"><span id="mPlace">No pin yet.</span><button type="button" id="mCancel">Cancel</button><button type="button" class="ok" id="mOk" disabled>Use this place</button></div>
+  </div>
+</div>
+<footer class="band"><div class="wrap note" style="color:#cfe4f1">BanjirAI prototype for flood disaster risk reduction in Malaysia. Users: residents, responders (NADMA, APM, BOMBA) and volunteers. Supports SDG 11.5, 13.1 and 9.c. Reports and reviews are saved live. Officer reviews need Editor access. Emergency in Malaysia: 999.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>window.BANJIR_LAND=[{"n":"Indonesia","my":false,"r":[[[98.589,0.171],[98.718,0.174],[98.805,0.161],[98.837,0.141],[98.852,0.11],[98.844,0.085],[98.762,0.087],[98.69,0.071],[98.621,0.087],[98.538,0.09],[98.524,0.146],[98.589,0.171]],[[102.84,0.291],[102.884,0.315],[102.912,0.32],[102.927,0.311],[102.848,0.277],[102.84,0.291]],[[103.28,0.538],[103.172,0.514],[103.139,0.539],[103.136,0.575],[103.157,0.664],[103.179,0.696],[103.211,0.708],[103.229,0.705],[103.262,0.681],[103.287,0.646],[103.301,0.575],[103.294,0.549],[103.28,0.538]],[[103.071,0.578],[103.046,0.627],[103.042,0.661],[103.067,0.649],[103.085,0.608],[103.082,0.58],[103.071,0.578]],[[103.474,0.654],[103.499,0.696],[103.517,0.698],[103.521,0.679],[103.499,0.627],[103.47,0.624],[103.474,0.654]],[[103.078,0.76],[103.1,0.791],[103.114,0.792],[103.118,0.757],[103.092,0.722],[103.078,0.76]],[[103.46,0.821],[103.51,0.744],[103.481,0.684],[103.46,0.657],[103.434,0.647],[103.416,0.657],[103.344,0.764],[103.337,0.804],[103.359,0.872],[103.384,0.889],[103.402,0.88],[103.427,0.831],[103.46,0.821]],[[103.704,0.814],[103.726,0.767],[103.701,0.765],[103.665,0.823],[103.668,0.84],[103.704,0.814]],[[103.488,0.845],[103.524,0.808],[103.524,0.777],[103.492,0.821],[103.427,0.855],[103.42,0.874],[103.488,0.845]],[[103.82,0.769],[103.766,0.804],[103.73,0.848],[103.726,0.874],[103.744,0.894],[103.776,0.88],[103.816,0.841],[103.841,0.789],[103.838,0.769],[103.82,0.769]],[[103.406,0.911],[103.463,0.919],[103.481,0.894],[103.478,0.879],[103.47,0.87],[103.445,0.874],[103.406,0.911]],[[102.516,0.791],[102.405,0.874],[102.408,0.896],[102.444,0.929],[102.491,0.939],[102.502,0.953],[102.466,1.107],[102.488,1.134],[102.527,1.14],[102.556,1.125],[102.617,1.058],[102.606,1.012],[102.621,1.002],[102.664,0.997],[102.718,1.017],[102.765,1.012],[102.833,0.963],[102.909,0.928],[103.02,0.845],[103.042,0.821],[103.056,0.777],[103.035,0.705],[103.006,0.695],[102.93,0.771],[102.894,0.791],[102.851,0.798],[102.768,0.791],[102.682,0.804],[102.56,0.781],[102.516,0.791]],[[102.671,1.076],[102.714,1.154],[102.754,1.167],[102.801,1.164],[102.887,1.134],[103.038,1.044],[103.078,1.004],[103.125,0.928],[103.164,0.899],[103.175,0.882],[103.168,0.858],[103.128,0.835],[103.085,0.841],[102.952,0.924],[102.894,0.975],[102.826,0.995],[102.79,1.032],[102.711,1.032],[102.646,1.007],[102.628,1.01],[102.624,1.022],[102.671,1.076]],[[103.424,1.049],[103.445,1.007],[103.438,0.992],[103.424,0.99],[103.38,1.01],[103.359,1.005],[103.341,1.019],[103.316,1.073],[103.341,1.12],[103.377,1.134],[103.391,1.13],[103.388,1.1],[103.398,1.064],[103.424,1.049]],[[102.243,1.221],[102.221,1.238],[102.2,1.297],[102.214,1.326],[102.21,1.399],[102.232,1.414],[102.29,1.404],[102.322,1.382],[102.376,1.323],[102.473,1.242],[102.477,1.194],[102.444,1.076],[102.466,0.995],[102.466,0.963],[102.437,0.96],[102.401,0.928],[102.369,0.936],[102.333,0.963],[102.268,1.037],[102.232,1.1],[102.243,1.221]],[[102.329,1.559],[102.462,1.515],[102.491,1.49],[102.495,1.363],[102.513,1.296],[102.509,1.277],[102.48,1.27],[102.434,1.299],[102.329,1.414],[102.286,1.434],[102.135,1.456],[102.095,1.475],[102.027,1.547],[102.005,1.586],[102.009,1.615],[102.052,1.627],[102.074,1.623],[102.153,1.581],[102.329,1.559]],[[98.592,1.652],[98.6,1.632],[98.582,1.627],[98.5,1.627],[98.5,1.67],[98.52,1.655],[98.556,1.682],[98.592,1.652]],[[101.404,2.013],[101.44,2.066],[101.48,2.072],[101.552,2.059],[101.616,2.116],[101.649,2.128],[101.681,2.11],[101.771,1.985],[101.768,1.926],[101.735,1.888],[101.728,1.863],[101.728,1.799],[101.649,1.723],[101.624,1.714],[101.577,1.709],[101.49,1.736],[101.462,1.765],[101.44,1.806],[101.422,1.873],[101.397,1.909],[101.404,2.013]],[[101.328,1.981],[101.328,1.917],[101.379,1.774],[101.397,1.736],[101.426,1.709],[101.566,1.655],[101.71,1.671],[101.75,1.662],[102.023,1.438],[102.117,1.387],[102.142,1.358],[102.153,1.311],[102.146,1.248],[102.189,1.218],[102.196,1.199],[102.192,1.066],[102.207,1.024],[102.239,0.982],[102.322,0.917],[102.462,0.774],[102.552,0.738],[102.617,0.738],[102.668,0.75],[102.876,0.727],[102.92,0.708],[102.952,0.676],[103.085,0.516],[103.092,0.47],[103.074,0.443],[102.732,0.266],[102.621,0.23],[102.581,0.181],[102.556,0.186],[102.502,0.237],[102.43,0.247],[102.48,0.234],[102.545,0.169],[102.578,0.159],[102.614,0.174],[102.632,0.201],[102.696,0.232],[102.765,0.229],[102.819,0.254],[102.887,0.261],[103.006,0.325],[103.056,0.374],[103.168,0.408],[103.2,0.47],[103.222,0.489],[103.28,0.499],[103.337,0.532],[103.391,0.531],[103.481,0.482],[103.542,0.435],[103.589,0.377],[103.607,0.311],[103.625,0.34],[103.647,0.345],[103.69,0.326],[103.744,0.277],[103.802,0.034],[103.812,0.019],[103.807,0.0],[99.714,0.0],[99.633,0.082],[99.536,0.141],[99.392,0.171],[99.341,0.239],[99.316,0.242],[99.233,0.217],[99.194,0.244],[99.168,0.242],[99.143,0.259],[99.14,0.274],[99.154,0.288],[99.158,0.32],[99.147,0.333],[99.111,0.345],[99.132,0.413],[99.129,0.485],[99.111,0.524],[99.1,0.514],[99.104,0.578],[99.089,0.622],[99.071,0.63],[99.05,0.62],[99.039,0.651],[99.042,0.777],[99.006,0.82],[98.981,0.831],[98.978,0.921],[98.916,1.117],[98.837,1.311],[98.841,1.356],[98.787,1.414],[98.769,1.493],[98.729,1.515],[98.711,1.564],[98.733,1.569],[98.754,1.535],[98.819,1.62],[98.819,1.682],[98.787,1.691],[98.772,1.748],[98.726,1.792],[98.711,1.779],[98.711,1.763],[98.726,1.757],[98.722,1.733],[98.711,1.726],[98.657,1.763],[98.574,1.888],[98.535,1.936],[98.5,1.957],[98.5,4.013],[98.51,4.004],[98.556,4.001],[98.578,3.954],[98.675,3.915],[98.7,3.876],[98.7,3.834],[98.711,3.803],[98.798,3.726],[98.895,3.682],[98.956,3.672],[99.01,3.636],[99.053,3.623],[99.1,3.582],[99.179,3.547],[99.366,3.408],[99.435,3.383],[99.489,3.335],[99.496,3.31],[99.557,3.244],[99.752,3.18],[99.78,3.121],[99.852,3.047],[99.86,3.011],[99.888,3.018],[99.932,2.976],[99.978,2.949],[99.989,2.915],[99.996,2.785],[99.953,2.696],[99.993,2.669],[99.989,2.655],[100.007,2.621],[100.007,2.603],[100.029,2.618],[100.014,2.638],[100.014,2.672],[99.975,2.702],[99.986,2.719],[100.018,2.731],[100.054,2.728],[100.076,2.689],[100.076,2.635],[100.097,2.571],[100.126,2.53],[100.137,2.538],[100.119,2.604],[100.13,2.682],[100.158,2.704],[100.212,2.706],[100.216,2.679],[100.252,2.655],[100.274,2.591],[100.313,2.562],[100.382,2.354],[100.436,2.273],[100.562,2.157],[100.619,2.13],[100.666,2.135],[100.788,2.049],[100.814,2.04],[100.857,2.0],[100.871,1.973],[100.907,1.856],[100.922,1.834],[100.947,1.826],[100.947,1.883],[100.914,1.944],[100.907,1.99],[100.886,2.037],[100.824,2.116],[100.803,2.162],[100.799,2.209],[100.814,2.25],[100.842,2.28],[100.886,2.299],[101.051,2.292],[101.058,2.28],[101.055,2.241],[101.066,2.219],[101.181,2.145],[101.3,2.047],[101.318,2.025],[101.328,1.981]],[[104.565,0.031],[104.608,0.0],[104.528,0.0],[104.536,0.021],[104.558,0.002],[104.565,0.031]],[[104.496,0.071],[104.471,0.063],[104.482,0.036],[104.482,0.024],[104.475,0.024],[104.41,0.092],[104.403,0.119],[104.428,0.107],[104.406,0.171],[104.421,0.173],[104.496,0.071]],[[104.529,0.19],[104.489,0.242],[104.529,0.219],[104.547,0.225],[104.687,0.071],[104.709,0.044],[104.702,0.033],[104.684,0.036],[104.64,0.07],[104.626,0.102],[104.619,0.105],[104.604,0.092],[104.594,0.102],[104.565,0.142],[104.565,0.158],[104.532,0.171],[104.529,0.19]],[[104.406,0.293],[104.392,0.316],[104.338,0.365],[104.36,0.369],[104.417,0.328],[104.421,0.306],[104.406,0.293]],[[104.277,0.625],[104.252,0.668],[104.216,0.708],[104.27,0.674],[104.288,0.651],[104.277,0.625]],[[104.756,0.737],[104.738,0.717],[104.73,0.723],[104.72,0.738],[104.723,0.75],[104.756,0.737]],[[104.266,0.703],[104.205,0.727],[104.19,0.745],[104.194,0.781],[104.273,0.796],[104.28,0.747],[104.298,0.708],[104.266,0.703]],[[104.525,0.789],[104.565,0.798],[104.622,0.787],[104.615,0.765],[104.554,0.771],[104.511,0.75],[104.511,0.774],[104.525,0.789]],[[103.895,0.811],[103.852,0.835],[103.82,0.887],[103.863,0.877],[103.899,0.853],[103.942,0.791],[103.942,0.776],[103.92,0.772],[103.895,0.811]],[[104.63,0.806],[104.64,0.848],[104.648,0.858],[104.658,0.847],[104.662,0.82],[104.63,0.806]],[[104.172,0.884],[104.241,0.877],[104.266,0.857],[104.252,0.83],[104.176,0.799],[104.147,0.858],[104.093,0.88],[104.1,0.95],[104.129,0.943],[104.172,0.884]],[[103.967,0.96],[103.96,0.939],[103.91,0.938],[103.856,0.968],[103.838,1.004],[103.856,1.014],[103.874,1.004],[103.881,1.032],[103.892,1.014],[103.953,0.988],[103.967,0.96]],[[104.838,1.004],[104.853,0.975],[104.831,0.955],[104.828,0.993],[104.792,1.024],[104.799,1.032],[104.842,1.019],[104.838,1.004]],[[104.45,0.921],[104.489,0.928],[104.486,0.938],[104.45,0.941],[104.421,0.956],[104.428,0.975],[104.464,0.983],[104.457,1.002],[104.486,1.034],[104.453,1.058],[104.349,1.024],[104.316,1.004],[104.27,1.004],[104.244,1.017],[104.234,1.093],[104.324,1.139],[104.342,1.179],[104.388,1.179],[104.399,1.203],[104.475,1.177],[104.507,1.179],[104.572,1.21],[104.576,1.225],[104.594,1.199],[104.586,1.145],[104.601,1.127],[104.655,1.096],[104.669,1.031],[104.648,0.997],[104.662,0.938],[104.651,0.919],[104.615,0.906],[104.601,0.835],[104.568,0.83],[104.482,0.858],[104.489,0.875],[104.482,0.894],[104.45,0.914],[104.45,0.921]],[[103.996,1.01],[103.949,1.014],[103.917,1.051],[103.902,1.09],[103.913,1.1],[103.949,1.078],[103.956,1.093],[103.946,1.135],[103.967,1.142],[103.996,1.134],[104.01,1.145],[104.018,1.179],[104.032,1.188],[104.086,1.134],[104.093,1.159],[104.079,1.181],[104.104,1.189],[104.129,1.181],[104.147,1.161],[104.151,1.12],[104.133,1.049],[104.108,1.064],[104.104,1.058],[104.111,1.037],[104.093,1.01],[104.093,0.99],[104.05,0.985],[103.996,1.01]],[[106.217,2.822],[106.239,2.793],[106.239,2.733],[106.199,2.81],[106.217,2.822]],[[105.76,2.846],[105.713,2.842],[105.695,2.873],[105.724,2.978],[105.681,3.011],[105.695,3.035],[105.688,3.06],[105.702,3.065],[105.71,3.048],[105.738,3.032],[105.738,2.988],[105.785,2.978],[105.803,2.998],[105.854,2.984],[105.846,2.969],[105.832,2.978],[105.803,2.898],[105.782,2.905],[105.731,2.881],[105.738,2.869],[105.764,2.864],[105.76,2.846]],[[106.224,3.126],[106.21,3.128],[106.217,3.155],[106.206,3.226],[106.239,3.226],[106.278,3.197],[106.286,3.087],[106.257,3.114],[106.242,3.108],[106.224,3.126]],[[106.232,3.258],[106.253,3.346],[106.293,3.368],[106.293,3.271],[106.282,3.268],[106.278,3.292],[106.264,3.288],[106.282,3.248],[106.278,3.231],[106.232,3.258]],[[119.719,0.0],[119.667,0.0],[119.674,0.031],[119.699,0.017],[119.719,0.0]],[[119.786,0.239],[119.793,0.25],[119.854,0.271],[119.869,0.288],[119.854,0.342],[119.858,0.364],[119.894,0.421],[119.901,0.462],[119.948,0.494],[120.031,0.516],[120.045,0.549],[120.023,0.668],[120.045,0.735],[120.121,0.754],[120.229,0.814],[120.257,0.968],[120.279,0.993],[120.319,0.997],[120.34,0.983],[120.347,0.963],[120.34,0.872],[120.347,0.855],[120.369,0.867],[120.401,0.821],[120.47,0.798],[120.5,0.811],[120.5,0.528],[120.376,0.478],[120.272,0.379],[120.128,0.181],[120.121,0.146],[120.103,0.117],[120.082,0.0],[119.868,0.0],[119.887,0.071],[119.793,0.196],[119.786,0.239]],[[107.546,0.977],[107.56,1.004],[107.535,1.009],[107.531,1.027],[107.538,1.034],[107.564,1.037],[107.6,1.017],[107.603,1.01],[107.574,0.98],[107.56,0.97],[107.546,0.977]],[[120.369,1.032],[120.376,1.08],[120.394,1.086],[120.401,1.078],[120.405,1.044],[120.387,1.026],[120.369,1.032]],[[117.467,4.043],[117.521,4.05],[117.615,3.957],[117.68,3.933],[117.691,3.921],[117.687,3.91],[117.651,3.894],[117.572,3.933],[117.525,3.937],[117.525,3.93],[117.579,3.915],[117.637,3.872],[117.683,3.883],[117.719,3.861],[117.777,3.8],[117.784,3.78],[117.759,3.773],[117.701,3.778],[117.734,3.753],[117.831,3.722],[117.827,3.704],[117.748,3.638],[117.629,3.633],[117.547,3.665],[117.507,3.736],[117.5,3.776],[117.467,3.793],[117.482,3.771],[117.493,3.707],[117.525,3.65],[117.525,3.626],[117.511,3.607],[117.431,3.634],[117.302,3.633],[117.219,3.648],[117.089,3.646],[117.057,3.633],[117.032,3.594],[117.053,3.609],[117.115,3.621],[117.201,3.616],[117.215,3.602],[117.201,3.555],[117.226,3.504],[117.244,3.491],[117.305,3.469],[117.327,3.437],[117.374,3.449],[117.446,3.435],[117.442,3.373],[117.413,3.356],[117.37,3.305],[117.359,3.244],[117.345,3.231],[117.334,3.232],[117.313,3.251],[117.273,3.265],[117.266,3.261],[117.269,3.234],[117.37,3.177],[117.453,3.172],[117.457,3.128],[117.482,3.101],[117.565,3.102],[117.619,3.086],[117.629,3.042],[117.608,3.032],[117.565,2.984],[117.601,2.981],[117.655,2.998],[117.676,2.986],[117.683,2.962],[117.611,2.937],[117.543,2.929],[117.543,2.922],[117.737,2.902],[117.727,2.886],[117.665,2.864],[117.619,2.826],[117.673,2.799],[117.752,2.785],[117.784,2.758],[117.806,2.638],[117.817,2.621],[117.989,2.456],[118.036,2.365],[118.043,2.381],[118.083,2.338],[118.101,2.278],[118.058,2.219],[117.957,2.182],[117.914,2.093],[117.827,2.106],[117.899,2.05],[117.824,2.037],[117.741,2.045],[117.766,2.025],[117.82,2.017],[117.856,1.983],[117.874,1.99],[117.871,1.926],[117.856,1.897],[117.871,1.88],[117.885,1.883],[117.925,1.819],[118.011,1.784],[118.047,1.784],[118.047,1.743],[118.126,1.655],[118.184,1.632],[118.27,1.562],[118.31,1.542],[118.353,1.534],[118.393,1.497],[118.425,1.487],[118.4,1.454],[118.414,1.441],[118.45,1.436],[118.457,1.395],[118.475,1.402],[118.522,1.373],[118.583,1.367],[118.612,1.351],[118.673,1.28],[118.731,1.253],[118.778,1.201],[118.785,1.181],[118.763,1.164],[118.81,1.14],[118.857,1.058],[118.889,1.058],[118.915,1.078],[118.987,1.058],[119.001,1.047],[118.997,1.004],[119.012,0.988],[119.005,0.963],[118.958,0.912],[118.864,0.868],[118.85,0.857],[118.843,0.83],[118.799,0.804],[118.763,0.809],[118.688,0.847],[118.641,0.84],[118.565,0.804],[118.472,0.838],[118.429,0.84],[118.385,0.804],[118.367,0.811],[118.331,0.853],[118.187,0.875],[118.097,0.909],[118.043,0.955],[117.989,1.078],[117.935,1.108],[117.925,1.125],[117.892,1.113],[117.892,1.095],[117.975,0.983],[117.993,0.911],[118.025,0.874],[118.033,0.801],[118.022,0.791],[117.982,0.791],[117.939,0.836],[117.903,0.838],[117.885,0.825],[117.849,0.825],[117.813,0.811],[117.745,0.74],[117.73,0.715],[117.719,0.637],[117.687,0.607],[117.676,0.565],[117.619,0.502],[117.611,0.478],[117.626,0.435],[117.568,0.389],[117.514,0.281],[117.525,0.262],[117.521,0.225],[117.485,0.18],[117.482,0.154],[117.518,0.141],[117.475,0.119],[117.471,0.102],[117.475,0.058],[117.496,0.051],[117.489,0.038],[117.511,0.026],[117.525,0.0],[109.157,0.0],[109.162,0.034],[109.299,0.011],[109.166,0.112],[109.101,0.244],[109.047,0.288],[108.953,0.301],[108.928,0.315],[108.921,0.34],[108.946,0.445],[108.914,0.504],[108.91,0.531],[108.932,0.575],[108.932,0.617],[108.917,0.661],[108.878,0.715],[108.888,0.754],[108.856,0.811],[108.856,0.833],[108.892,0.868],[108.942,0.884],[108.982,0.956],[108.982,0.995],[108.924,1.164],[108.932,1.177],[109.032,1.199],[109.144,1.25],[109.245,1.38],[109.266,1.395],[109.266,1.402],[109.241,1.404],[109.216,1.37],[109.187,1.35],[109.137,1.262],[109.065,1.23],[108.986,1.216],[108.989,1.247],[109.054,1.351],[109.061,1.498],[109.072,1.534],[109.097,1.561],[109.252,1.669],[109.274,1.694],[109.302,1.753],[109.349,1.809],[109.338,1.819],[109.288,1.779],[109.288,1.796],[109.335,1.85],[109.342,1.936],[109.36,1.947],[109.425,1.956],[109.58,1.998],[109.644,2.083],[109.601,1.983],[109.536,1.917],[109.529,1.89],[109.533,1.846],[109.554,1.802],[109.565,1.792],[109.641,1.78],[109.648,1.762],[109.641,1.637],[109.659,1.598],[109.677,1.573],[109.767,1.497],[109.774,1.458],[109.799,1.466],[109.806,1.459],[109.824,1.417],[109.842,1.404],[109.904,1.404],[109.922,1.395],[109.965,1.299],[110.03,1.253],[110.051,1.215],[110.095,1.191],[110.17,1.174],[110.257,1.039],[110.264,0.995],[110.3,0.999],[110.365,0.982],[110.422,0.909],[110.505,0.857],[110.555,0.852],[110.595,0.872],[110.613,0.894],[110.66,0.872],[110.703,0.901],[110.725,0.897],[110.757,0.914],[110.779,0.904],[110.797,0.95],[110.879,1.01],[110.973,1.017],[111.196,1.074],[111.218,1.073],[111.373,1.007],[111.473,1.022],[111.484,1.014],[111.502,0.958],[111.517,0.965],[111.538,0.999],[111.621,1.031],[111.657,1.031],[111.761,0.993],[111.823,1.009],[111.909,1.113],[111.974,1.134],[112.053,1.134],[112.093,1.144],[112.19,1.392],[112.183,1.4],[112.157,1.4],[112.161,1.434],[112.294,1.503],[112.399,1.524],[112.445,1.562],[112.471,1.568],[112.769,1.552],[112.802,1.544],[112.856,1.583],[112.906,1.571],[112.975,1.569],[113.014,1.551],[113.025,1.537],[113.025,1.515],[113.007,1.473],[112.96,1.434],[112.957,1.416],[113.05,1.434],[113.09,1.431],[113.173,1.384],[113.277,1.368],[113.324,1.351],[113.399,1.294],[113.443,1.292],[113.482,1.309],[113.525,1.314],[113.597,1.242],[113.626,1.228],[113.648,1.233],[113.81,1.34],[113.867,1.416],[113.911,1.443],[114.094,1.466],[114.13,1.454],[114.159,1.424],[114.173,1.421],[114.375,1.507],[114.422,1.492],[114.501,1.436],[114.544,1.434],[114.569,1.47],[114.562,1.537],[114.623,1.598],[114.67,1.694],[114.681,1.763],[114.674,1.833],[114.699,1.858],[114.764,1.868],[114.832,1.902],[114.829,1.959],[114.847,2.025],[114.832,2.045],[114.782,2.035],[114.771,2.059],[114.771,2.099],[114.753,2.135],[114.778,2.246],[114.811,2.265],[114.915,2.284],[114.922,2.354],[114.933,2.361],[114.973,2.358],[115.066,2.424],[115.106,2.466],[115.127,2.479],[115.192,2.491],[115.207,2.51],[115.192,2.55],[115.163,2.591],[115.117,2.608],[115.07,2.594],[115.055,2.609],[115.073,2.672],[115.055,2.711],[115.063,2.724],[115.095,2.738],[115.106,2.761],[115.066,2.829],[115.091,2.847],[115.124,2.913],[115.196,2.967],[115.243,3.042],[115.257,3.038],[115.282,2.999],[115.311,2.986],[115.466,3.032],[115.484,3.111],[115.516,3.157],[115.484,3.189],[115.516,3.357],[115.534,3.403],[115.556,3.425],[115.585,3.417],[115.603,3.43],[115.577,3.491],[115.574,3.545],[115.545,3.629],[115.552,3.709],[115.588,3.825],[115.588,3.857],[115.538,3.898],[115.538,3.921],[115.581,3.947],[115.61,3.997],[115.646,4.17],[115.682,4.19],[115.732,4.239],[115.757,4.222],[115.772,4.225],[115.779,4.249],[115.819,4.281],[115.829,4.376],[115.844,4.389],[115.865,4.382],[115.88,4.352],[115.941,4.344],[115.977,4.328],[115.995,4.29],[116.02,4.271],[116.11,4.345],[116.125,4.379],[116.229,4.355],[116.312,4.384],[116.337,4.357],[116.359,4.355],[116.391,4.295],[116.413,4.288],[116.445,4.317],[116.47,4.311],[116.495,4.325],[116.488,4.349],[116.521,4.398],[116.535,4.396],[116.578,4.332],[116.614,4.344],[116.661,4.335],[116.711,4.367],[116.765,4.339],[116.805,4.33],[116.884,4.345],[116.924,4.345],[116.981,4.33],[117.165,4.333],[117.19,4.354],[117.215,4.354],[117.237,4.327],[117.356,4.259],[117.435,4.185],[117.543,4.173],[117.568,4.16],[117.518,4.122],[117.374,4.17],[117.381,4.149],[117.406,4.126],[117.395,4.099],[117.467,4.08],[117.475,4.067],[117.467,4.043]],[[118.623,2.213],[118.655,2.182],[118.634,2.187],[118.591,2.221],[118.569,2.255],[118.558,2.312],[118.58,2.319],[118.634,2.272],[118.634,2.26],[118.576,2.294],[118.623,2.213]],[[109.043,2.542],[109.097,2.537],[109.115,2.523],[109.079,2.496],[109.025,2.486],[109.011,2.498],[109.022,2.528],[109.007,2.538],[108.978,2.528],[108.968,2.544],[108.971,2.555],[108.996,2.562],[109.043,2.542]],[[108.834,2.947],[108.856,3.003],[108.881,3.003],[108.899,2.983],[108.885,2.954],[108.888,2.888],[108.856,2.875],[108.842,2.846],[108.777,2.888],[108.834,2.947]],[[107.751,3.011],[107.772,3.025],[107.798,3.025],[107.808,3.015],[107.812,2.986],[107.754,2.979],[107.744,2.984],[107.751,3.011]],[[117.529,3.292],[117.46,3.293],[117.435,3.28],[117.417,3.288],[117.413,3.305],[117.435,3.337],[117.467,3.346],[117.521,3.325],[117.529,3.292]],[[117.658,3.433],[117.683,3.415],[117.683,3.378],[117.665,3.329],[117.669,3.271],[117.647,3.246],[117.637,3.249],[117.626,3.283],[117.572,3.314],[117.557,3.332],[117.543,3.354],[117.532,3.403],[117.543,3.428],[117.568,3.439],[117.658,3.433]],[[117.784,3.582],[117.827,3.589],[117.849,3.575],[117.878,3.54],[117.896,3.486],[117.892,3.455],[117.827,3.494],[117.82,3.511],[117.784,3.538],[117.777,3.558],[117.784,3.582]],[[117.507,3.503],[117.518,3.477],[117.496,3.455],[117.374,3.498],[117.269,3.501],[117.23,3.525],[117.219,3.56],[117.244,3.587],[117.269,3.592],[117.298,3.575],[117.395,3.567],[117.435,3.525],[117.507,3.503]],[[117.755,3.874],[117.788,3.867],[117.827,3.842],[117.853,3.812],[117.845,3.8],[117.831,3.798],[117.784,3.82],[117.73,3.867],[117.755,3.874]],[[108.132,3.753],[108.165,3.758],[108.186,3.793],[108.215,3.791],[108.28,3.732],[108.262,3.793],[108.244,3.813],[108.179,3.817],[108.053,3.864],[108.024,3.942],[108.003,3.964],[108.003,3.997],[107.985,4.013],[108.021,4.063],[108.06,4.073],[108.226,4.246],[108.251,4.212],[108.251,4.16],[108.269,4.112],[108.305,4.087],[108.395,3.991],[108.402,3.937],[108.366,3.906],[108.363,3.889],[108.381,3.891],[108.395,3.874],[108.406,3.884],[108.406,3.874],[108.388,3.822],[108.334,3.741],[108.323,3.693],[108.302,3.677],[108.237,3.677],[108.183,3.648],[108.143,3.677],[108.093,3.697],[108.132,3.753]],[[117.662,4.149],[117.698,4.111],[117.752,4.08],[117.741,4.026],[117.705,3.987],[117.665,3.982],[117.619,4.016],[117.593,4.063],[117.611,4.109],[117.662,4.149]],[[117.889,4.031],[117.838,4.04],[117.82,4.068],[117.763,4.1],[117.705,4.163],[117.907,4.156],[117.935,4.06],[117.889,4.031]],[[108.014,4.761],[107.992,4.691],[107.981,4.683],[107.934,4.695],[107.978,4.735],[107.999,4.771],[108.014,4.761]]]},{"n":"Malaysia","my":true,"r":[[[117.698,4.17],[117.64,4.227],[117.647,4.241],[117.701,4.268],[117.784,4.247],[117.817,4.205],[117.896,4.181],[117.907,4.156],[117.737,4.158],[117.698,4.17]],[[102.074,6.257],[102.164,6.198],[102.189,6.203],[102.192,6.215],[102.182,6.223],[102.167,6.218],[102.178,6.233],[102.2,6.233],[102.336,6.177],[102.38,6.133],[102.498,5.897],[102.52,5.872],[102.628,5.797],[102.668,5.725],[102.696,5.713],[102.876,5.571],[102.959,5.542],[103.028,5.485],[103.121,5.382],[103.222,5.222],[103.258,5.136],[103.416,4.864],[103.424,4.837],[103.449,4.806],[103.442,4.742],[103.47,4.55],[103.452,4.489],[103.496,4.337],[103.496,4.295],[103.449,4.217],[103.456,4.183],[103.424,4.16],[103.395,4.116],[103.402,4.067],[103.438,3.975],[103.434,3.95],[103.413,3.964],[103.395,3.935],[103.377,3.803],[103.352,3.79],[103.337,3.758],[103.388,3.624],[103.463,3.535],[103.449,3.504],[103.481,3.511],[103.434,3.408],[103.427,3.368],[103.456,3.204],[103.434,2.962],[103.442,2.922],[103.474,2.851],[103.521,2.788],[103.64,2.672],[103.686,2.662],[103.715,2.641],[103.751,2.655],[103.766,2.648],[103.766,2.625],[103.802,2.598],[103.841,2.525],[103.83,2.501],[103.838,2.464],[103.91,2.371],[103.949,2.339],[103.956,2.299],[103.985,2.253],[103.971,2.224],[103.978,2.192],[104.025,2.135],[104.05,2.072],[104.108,1.986],[104.122,1.954],[104.118,1.892],[104.126,1.87],[104.151,1.838],[104.169,1.848],[104.223,1.726],[104.234,1.664],[104.255,1.638],[104.262,1.573],[104.295,1.471],[104.295,1.446],[104.28,1.426],[104.284,1.382],[104.277,1.367],[104.241,1.367],[104.219,1.346],[104.172,1.348],[104.115,1.368],[104.1,1.419],[104.064,1.449],[104.061,1.485],[104.122,1.517],[104.147,1.546],[104.111,1.546],[104.054,1.507],[103.989,1.632],[103.967,1.649],[103.96,1.635],[104.007,1.549],[104.01,1.449],[103.974,1.421],[103.928,1.432],[103.841,1.476],[103.755,1.449],[103.697,1.451],[103.6,1.353],[103.564,1.36],[103.55,1.382],[103.542,1.377],[103.55,1.331],[103.517,1.27],[103.445,1.36],[103.395,1.507],[103.326,1.566],[103.208,1.61],[103.038,1.716],[102.934,1.748],[102.887,1.807],[102.837,1.846],[102.804,1.86],[102.74,1.846],[102.7,1.86],[102.668,1.922],[102.556,2.018],[102.549,2.032],[102.56,2.04],[102.545,2.057],[102.488,2.093],[102.153,2.236],[102.052,2.341],[101.998,2.361],[101.987,2.395],[101.926,2.422],[101.908,2.41],[101.879,2.408],[101.865,2.395],[101.85,2.479],[101.804,2.518],[101.775,2.586],[101.714,2.596],[101.674,2.628],[101.541,2.662],[101.501,2.689],[101.429,2.792],[101.4,2.819],[101.31,2.834],[101.285,2.849],[101.303,2.895],[101.282,2.898],[101.282,2.912],[101.332,2.972],[101.372,3.003],[101.364,3.077],[101.328,3.113],[101.296,3.275],[101.235,3.344],[101.199,3.359],[101.141,3.444],[101.102,3.482],[101.073,3.535],[101.058,3.601],[101.04,3.623],[100.932,3.69],[100.871,3.768],[100.824,3.776],[100.814,3.786],[100.824,3.827],[100.846,3.851],[100.81,3.851],[100.785,3.839],[100.734,3.859],[100.709,3.883],[100.702,3.899],[100.706,3.984],[100.803,3.991],[100.835,4.019],[100.871,4.019],[100.86,4.04],[100.803,4.019],[100.778,4.021],[100.778,4.087],[100.767,4.1],[100.677,4.165],[100.655,4.17],[100.634,4.156],[100.612,4.208],[100.608,4.239],[100.616,4.252],[100.601,4.256],[100.59,4.3],[100.565,4.32],[100.587,4.413],[100.608,4.426],[100.644,4.56],[100.612,4.558],[100.598,4.572],[100.594,4.61],[100.616,4.639],[100.634,4.629],[100.666,4.669],[100.641,4.675],[100.605,4.666],[100.594,4.744],[100.634,4.766],[100.612,4.772],[100.616,4.793],[100.576,4.799],[100.569,4.813],[100.576,4.854],[100.554,4.862],[100.551,4.875],[100.529,4.867],[100.493,4.872],[100.515,4.889],[100.511,4.908],[100.482,4.924],[100.454,4.909],[100.403,4.992],[100.364,5.085],[100.41,5.127],[100.432,5.191],[100.432,5.222],[100.418,5.249],[100.432,5.289],[100.385,5.377],[100.378,5.412],[100.385,5.499],[100.349,5.585],[100.346,5.669],[100.364,5.662],[100.385,5.669],[100.385,5.679],[100.364,5.694],[100.374,5.811],[100.342,6.03],[100.259,6.181],[100.248,6.221],[100.173,6.291],[100.137,6.38],[100.126,6.442],[100.144,6.48],[100.144,6.539],[100.166,6.566],[100.155,6.62],[100.166,6.696],[100.187,6.708],[100.212,6.689],[100.241,6.701],[100.274,6.696],[100.328,6.557],[100.389,6.522],[100.468,6.513],[100.518,6.481],[100.63,6.444],[100.648,6.448],[100.713,6.493],[100.731,6.493],[100.734,6.456],[100.774,6.448],[100.806,6.415],[100.81,6.356],[100.828,6.324],[100.821,6.26],[100.832,6.236],[100.857,6.248],[100.929,6.24],[100.954,6.269],[100.976,6.272],[101.022,6.242],[101.08,6.247],[101.091,6.189],[101.066,6.174],[101.051,6.135],[101.087,6.105],[101.094,6.086],[101.08,5.938],[101.073,5.919],[101.015,5.899],[100.965,5.792],[100.99,5.737],[101.008,5.725],[101.037,5.725],[101.058,5.71],[101.08,5.688],[101.105,5.637],[101.123,5.63],[101.213,5.681],[101.235,5.72],[101.249,5.787],[101.318,5.809],[101.393,5.851],[101.559,5.911],[101.58,5.906],[101.606,5.867],[101.634,5.855],[101.631,5.828],[101.649,5.782],[101.667,5.765],[101.688,5.762],[101.728,5.787],[101.764,5.75],[101.8,5.74],[101.825,5.781],[101.854,5.797],[101.868,5.824],[101.912,5.86],[101.919,5.941],[101.933,5.981],[102.059,6.095],[102.07,6.127],[102.074,6.257]],[[115.145,4.909],[115.189,4.918],[115.21,4.96],[115.225,4.958],[115.243,4.936],[115.286,4.931],[115.304,4.906],[115.358,4.902],[115.48,5.026],[115.549,5.056],[115.563,5.083],[115.57,5.161],[115.606,5.212],[115.599,5.225],[115.559,5.208],[115.523,5.208],[115.491,5.223],[115.401,5.299],[115.401,5.325],[115.387,5.325],[115.365,5.308],[115.361,5.333],[115.383,5.396],[115.405,5.424],[115.455,5.455],[115.48,5.49],[115.549,5.541],[115.585,5.617],[115.606,5.635],[115.621,5.613],[115.585,5.549],[115.606,5.521],[115.621,5.568],[115.675,5.529],[115.761,5.524],[115.819,5.534],[115.847,5.559],[115.894,5.644],[115.93,5.764],[116.053,5.843],[116.067,5.931],[116.128,6.03],[116.143,6.073],[116.125,6.103],[116.103,6.095],[116.096,6.108],[116.107,6.127],[116.153,6.147],[116.222,6.236],[116.251,6.247],[116.29,6.233],[116.297,6.243],[116.294,6.275],[116.236,6.272],[116.283,6.307],[116.312,6.307],[116.348,6.38],[116.503,6.495],[116.521,6.569],[116.553,6.588],[116.639,6.699],[116.647,6.787],[116.668,6.821],[116.668,6.876],[116.697,6.89],[116.719,6.976],[116.755,7.018],[116.776,7.027],[116.791,7.0],[116.834,6.973],[116.852,6.89],[116.823,6.903],[116.812,6.863],[116.852,6.839],[116.859,6.817],[116.845,6.751],[116.794,6.67],[116.78,6.627],[116.783,6.591],[116.823,6.581],[116.845,6.593],[116.873,6.628],[116.974,6.708],[116.985,6.755],[117.053,6.831],[117.053,6.866],[117.028,6.91],[117.032,6.93],[117.039,6.942],[117.068,6.937],[117.082,6.949],[117.071,6.974],[117.079,6.993],[117.118,6.986],[117.151,7.003],[117.248,6.951],[117.255,6.937],[117.251,6.873],[117.233,6.856],[117.23,6.817],[117.273,6.753],[117.28,6.674],[117.295,6.637],[117.363,6.625],[117.424,6.566],[117.46,6.547],[117.485,6.562],[117.532,6.621],[117.539,6.578],[117.565,6.554],[117.557,6.54],[117.604,6.515],[117.651,6.517],[117.676,6.49],[117.694,6.451],[117.712,6.464],[117.723,6.458],[117.745,6.39],[117.73,6.363],[117.737,6.336],[117.73,6.27],[117.723,6.255],[117.655,6.253],[117.608,6.215],[117.601,6.198],[117.644,6.118],[117.662,6.106],[117.662,6.068],[117.637,6.052],[117.633,6.041],[117.64,6.024],[117.669,6.014],[117.676,5.988],[117.655,5.958],[117.493,5.895],[117.467,5.868],[117.568,5.902],[117.709,5.912],[117.773,5.907],[117.781,5.919],[117.773,5.944],[117.781,5.951],[117.82,5.944],[117.885,5.954],[117.943,6.005],[117.975,6.047],[117.997,6.063],[118.018,6.061],[118.051,6.025],[118.054,5.997],[118.072,5.987],[118.076,5.931],[118.126,5.863],[118.097,5.824],[118.058,5.809],[117.921,5.809],[117.91,5.784],[117.961,5.688],[118.054,5.718],[118.079,5.705],[118.108,5.713],[118.133,5.689],[118.151,5.705],[118.148,5.725],[118.166,5.757],[118.159,5.782],[118.177,5.806],[118.22,5.809],[118.263,5.828],[118.342,5.794],[118.364,5.814],[118.411,5.796],[118.594,5.683],[118.601,5.669],[118.58,5.645],[118.562,5.568],[118.565,5.526],[118.573,5.526],[118.601,5.581],[118.601,5.618],[118.63,5.637],[118.652,5.637],[118.738,5.548],[118.799,5.522],[118.821,5.478],[118.832,5.488],[118.832,5.505],[118.879,5.47],[118.918,5.455],[118.936,5.434],[118.94,5.412],[118.922,5.402],[118.933,5.394],[118.965,5.389],[118.976,5.396],[118.972,5.428],[118.983,5.436],[119.008,5.436],[119.055,5.411],[119.087,5.409],[119.188,5.451],[119.221,5.428],[119.275,5.362],[119.278,5.345],[119.264,5.272],[119.267,5.201],[119.195,5.129],[119.156,5.107],[118.972,5.039],[118.785,4.985],[118.702,4.946],[118.573,4.972],[118.501,4.931],[118.429,5.019],[118.375,5.041],[118.357,5.039],[118.306,4.999],[118.292,5.0],[118.292,4.978],[118.252,4.987],[118.216,4.965],[118.137,4.882],[118.133,4.86],[118.173,4.837],[118.22,4.756],[118.277,4.695],[118.335,4.651],[118.382,4.642],[118.411,4.602],[118.429,4.593],[118.432,4.612],[118.443,4.615],[118.475,4.602],[118.49,4.575],[118.468,4.538],[118.504,4.502],[118.551,4.533],[118.601,4.519],[118.594,4.506],[118.645,4.436],[118.627,4.42],[118.591,4.43],[118.594,4.398],[118.558,4.364],[118.436,4.347],[118.367,4.35],[118.353,4.362],[118.331,4.339],[118.241,4.313],[118.162,4.306],[118.004,4.232],[117.982,4.23],[117.892,4.257],[117.824,4.306],[117.809,4.333],[117.73,4.355],[117.709,4.371],[117.673,4.426],[117.655,4.425],[117.604,4.382],[117.629,4.362],[117.633,4.31],[117.655,4.273],[117.601,4.215],[117.626,4.176],[117.568,4.16],[117.543,4.173],[117.435,4.185],[117.356,4.259],[117.237,4.327],[117.215,4.354],[117.19,4.354],[117.165,4.333],[116.981,4.33],[116.924,4.345],[116.884,4.345],[116.805,4.33],[116.765,4.339],[116.711,4.367],[116.661,4.335],[116.614,4.344],[116.578,4.332],[116.535,4.396],[116.521,4.398],[116.488,4.349],[116.495,4.325],[116.47,4.311],[116.445,4.317],[116.413,4.288],[116.391,4.295],[116.359,4.355],[116.337,4.357],[116.312,4.384],[116.229,4.355],[116.125,4.379],[116.11,4.345],[116.02,4.271],[115.995,4.29],[115.977,4.328],[115.941,4.344],[115.88,4.352],[115.865,4.382],[115.844,4.389],[115.829,4.376],[115.819,4.281],[115.779,4.249],[115.772,4.225],[115.757,4.222],[115.732,4.239],[115.682,4.19],[115.646,4.17],[115.61,3.997],[115.581,3.947],[115.538,3.921],[115.538,3.898],[115.588,3.857],[115.588,3.825],[115.552,3.709],[115.545,3.629],[115.574,3.545],[115.577,3.491],[115.603,3.43],[115.585,3.417],[115.556,3.425],[115.534,3.403],[115.516,3.357],[115.484,3.207],[115.484,3.189],[115.516,3.157],[115.484,3.111],[115.466,3.032],[115.311,2.986],[115.282,2.999],[115.257,3.038],[115.243,3.042],[115.196,2.967],[115.124,2.913],[115.091,2.847],[115.066,2.829],[115.106,2.761],[115.095,2.738],[115.063,2.724],[115.055,2.711],[115.073,2.672],[115.055,2.609],[115.07,2.594],[115.117,2.608],[115.163,2.591],[115.192,2.55],[115.207,2.51],[115.192,2.491],[115.127,2.479],[115.106,2.466],[115.066,2.424],[114.973,2.358],[114.933,2.361],[114.922,2.354],[114.915,2.284],[114.811,2.265],[114.778,2.246],[114.753,2.135],[114.771,2.099],[114.771,2.059],[114.782,2.035],[114.832,2.045],[114.847,2.025],[114.829,1.959],[114.832,1.902],[114.764,1.868],[114.699,1.858],[114.674,1.833],[114.681,1.763],[114.67,1.694],[114.623,1.598],[114.562,1.537],[114.569,1.47],[114.544,1.434],[114.501,1.436],[114.422,1.492],[114.375,1.507],[114.173,1.421],[114.159,1.424],[114.13,1.454],[114.094,1.466],[113.911,1.443],[113.867,1.416],[113.81,1.34],[113.648,1.233],[113.626,1.228],[113.597,1.242],[113.525,1.314],[113.482,1.309],[113.443,1.292],[113.399,1.294],[113.324,1.351],[113.277,1.368],[113.173,1.384],[113.09,1.431],[113.05,1.434],[112.957,1.416],[112.96,1.434],[113.007,1.473],[113.025,1.515],[113.025,1.537],[113.014,1.551],[112.975,1.569],[112.906,1.571],[112.856,1.583],[112.802,1.544],[112.769,1.552],[112.471,1.568],[112.445,1.562],[112.399,1.524],[112.294,1.503],[112.161,1.434],[112.157,1.4],[112.183,1.4],[112.19,1.392],[112.093,1.144],[112.053,1.134],[111.974,1.134],[111.909,1.113],[111.823,1.009],[111.761,0.993],[111.657,1.031],[111.621,1.031],[111.538,0.999],[111.517,0.965],[111.502,0.958],[111.484,1.014],[111.473,1.022],[111.373,1.007],[111.218,1.073],[111.196,1.074],[110.973,1.017],[110.879,1.01],[110.797,0.95],[110.786,0.934],[110.786,0.907],[110.771,0.904],[110.757,0.914],[110.725,0.897],[110.703,0.901],[110.66,0.872],[110.613,0.894],[110.595,0.872],[110.555,0.852],[110.505,0.857],[110.462,0.88],[110.422,0.909],[110.365,0.982],[110.3,0.999],[110.264,0.995],[110.257,1.039],[110.17,1.174],[110.095,1.191],[110.051,1.215],[110.03,1.253],[109.965,1.299],[109.922,1.395],[109.904,1.404],[109.842,1.404],[109.824,1.417],[109.806,1.459],[109.799,1.466],[109.774,1.458],[109.767,1.497],[109.677,1.573],[109.659,1.598],[109.641,1.637],[109.648,1.762],[109.641,1.78],[109.565,1.792],[109.554,1.802],[109.533,1.846],[109.529,1.89],[109.536,1.917],[109.601,1.983],[109.644,2.083],[109.662,2.003],[109.655,1.937],[109.691,1.873],[109.731,1.839],[109.871,1.774],[109.929,1.693],[110.167,1.703],[110.213,1.682],[110.253,1.706],[110.293,1.674],[110.307,1.703],[110.3,1.77],[110.329,1.802],[110.343,1.797],[110.372,1.709],[110.39,1.699],[110.433,1.699],[110.444,1.72],[110.509,1.741],[110.519,1.723],[110.494,1.677],[110.491,1.65],[110.465,1.62],[110.505,1.633],[110.53,1.617],[110.537,1.596],[110.588,1.606],[110.728,1.547],[110.739,1.524],[110.732,1.498],[110.678,1.449],[110.725,1.453],[110.764,1.48],[110.775,1.498],[110.768,1.552],[110.793,1.573],[110.84,1.566],[110.926,1.53],[110.969,1.503],[111.045,1.427],[111.153,1.367],[111.232,1.395],[111.34,1.333],[111.383,1.353],[111.326,1.367],[111.311,1.402],[111.261,1.421],[111.2,1.402],[111.157,1.405],[111.128,1.432],[111.049,1.476],[111.031,1.524],[111.005,1.556],[111.005,1.593],[111.038,1.677],[111.095,1.687],[111.139,1.682],[111.178,1.627],[111.214,1.64],[111.247,1.622],[111.268,1.627],[111.221,1.652],[111.175,1.657],[111.157,1.693],[111.128,1.706],[111.095,1.775],[111.131,1.792],[111.11,1.816],[111.113,1.836],[111.175,1.953],[111.211,2.074],[111.268,2.067],[111.243,2.089],[111.239,2.113],[111.254,2.126],[111.329,2.11],[111.358,2.128],[111.38,2.162],[111.358,2.167],[111.34,2.132],[111.329,2.128],[111.272,2.153],[111.2,2.143],[111.178,2.155],[111.178,2.179],[111.2,2.211],[111.221,2.221],[111.239,2.216],[111.229,2.235],[111.185,2.253],[111.207,2.388],[111.221,2.417],[111.247,2.435],[111.254,2.419],[111.301,2.4],[111.365,2.341],[111.405,2.365],[111.448,2.373],[111.495,2.346],[111.423,2.427],[111.405,2.484],[111.488,2.474],[111.506,2.491],[111.52,2.491],[111.445,2.518],[111.416,2.555],[111.441,2.68],[111.459,2.706],[111.531,2.761],[111.671,2.842],[111.862,2.881],[112.013,2.886],[112.726,3.065],[113.007,3.162],[113.061,3.219],[113.083,3.256],[113.068,3.28],[113.162,3.354],[113.201,3.415],[113.277,3.484],[113.302,3.528],[113.302,3.55],[113.392,3.648],[113.435,3.753],[113.738,4.001],[113.947,4.274],[113.968,4.322],[113.961,4.362],[113.983,4.394],[113.993,4.436],[113.993,4.484],[113.968,4.578],[113.975,4.595],[114.001,4.602],[114.065,4.57],[114.119,4.561],[114.199,4.516],[114.217,4.487],[114.245,4.482],[114.289,4.362],[114.296,4.317],[114.278,4.295],[114.281,4.264],[114.361,4.254],[114.418,4.261],[114.433,4.247],[114.476,4.144],[114.569,4.065],[114.587,4.021],[114.627,4.016],[114.674,4.045],[114.767,4.133],[114.785,4.207],[114.818,4.259],[114.814,4.278],[114.782,4.264],[114.782,4.284],[114.829,4.34],[114.847,4.396],[114.847,4.423],[114.807,4.433],[114.789,4.462],[114.775,4.637],[114.742,4.73],[114.807,4.764],[114.857,4.806],[114.933,4.81],[114.955,4.835],[114.958,4.867],[115.016,4.916],[115.03,4.821],[115.027,4.659],[115.081,4.504],[115.099,4.391],[115.171,4.36],[115.221,4.36],[115.253,4.339],[115.275,4.34],[115.325,4.315],[115.347,4.313],[115.361,4.33],[115.358,4.35],[115.286,4.435],[115.271,4.475],[115.268,4.556],[115.279,4.614],[115.207,4.825],[115.181,4.862],[115.145,4.886],[115.145,4.909]],[[118.234,5.851],[118.231,5.831],[118.191,5.819],[118.162,5.835],[118.18,5.851],[118.234,5.851]],[[111.391,2.449],[111.412,2.373],[111.391,2.381],[111.369,2.359],[111.344,2.414],[111.311,2.432],[111.319,2.537],[111.301,2.753],[111.315,2.785],[111.351,2.772],[111.38,2.697],[111.391,2.449]],[[104.226,2.736],[104.212,2.716],[104.172,2.707],[104.129,2.746],[104.126,2.785],[104.162,2.817],[104.154,2.875],[104.172,2.891],[104.187,2.885],[104.19,2.861],[104.212,2.827],[104.226,2.736]],[[118.749,4.485],[118.76,4.472],[118.756,4.457],[118.695,4.452],[118.673,4.436],[118.645,4.496],[118.673,4.499],[118.749,4.485]],[[118.522,4.666],[118.551,4.664],[118.601,4.636],[118.576,4.627],[118.573,4.602],[118.547,4.622],[118.537,4.602],[118.497,4.624],[118.461,4.631],[118.45,4.642],[118.346,4.669],[118.346,4.676],[118.425,4.676],[118.457,4.696],[118.475,4.693],[118.493,4.661],[118.511,4.649],[118.522,4.666]],[[115.243,5.387],[115.261,5.291],[115.243,5.272],[115.203,5.284],[115.16,5.252],[115.189,5.345],[115.225,5.38],[115.243,5.387]],[[100.31,5.451],[100.342,5.418],[100.324,5.384],[100.317,5.326],[100.288,5.262],[100.234,5.272],[100.184,5.269],[100.18,5.277],[100.194,5.286],[100.194,5.399],[100.18,5.423],[100.187,5.451],[100.18,5.458],[100.191,5.463],[100.212,5.445],[100.234,5.465],[100.274,5.468],[100.31,5.451]],[[99.802,6.274],[99.838,6.294],[99.838,6.277],[99.824,6.258],[99.827,6.191],[99.806,6.172],[99.766,6.223],[99.788,6.242],[99.802,6.274]],[[99.899,6.365],[99.917,6.331],[99.87,6.306],[99.867,6.291],[99.849,6.301],[99.845,6.324],[99.824,6.324],[99.806,6.318],[99.777,6.284],[99.73,6.262],[99.716,6.311],[99.719,6.353],[99.658,6.363],[99.644,6.436],[99.669,6.427],[99.69,6.436],[99.788,6.422],[99.813,6.454],[99.838,6.454],[99.834,6.471],[99.852,6.466],[99.867,6.429],[99.899,6.41],[99.914,6.39],[99.899,6.365]],[[117.467,6.767],[117.511,6.704],[117.507,6.674],[117.467,6.643],[117.413,6.635],[117.349,6.655],[117.345,6.672],[117.356,6.679],[117.417,6.686],[117.442,6.699],[117.449,6.714],[117.439,6.724],[117.403,6.726],[117.399,6.74],[117.413,6.751],[117.467,6.767]],[[117.017,7.342],[117.021,7.295],[117.01,7.28],[116.992,7.297],[116.978,7.29],[116.971,7.272],[116.981,7.253],[116.888,7.229],[116.906,7.209],[116.891,7.194],[116.852,7.197],[116.899,7.287],[116.963,7.309],[117.003,7.356],[117.017,7.342]],[[117.248,7.356],[117.269,7.349],[117.284,7.309],[117.262,7.202],[117.248,7.184],[117.23,7.192],[117.154,7.174],[117.107,7.15],[117.071,7.103],[117.057,7.202],[117.068,7.28],[117.158,7.341],[117.248,7.356]],[[101.267,3.035],[101.246,3.026],[101.238,3.035],[101.264,3.057],[101.267,3.035]],[[101.336,3.065],[101.336,3.01],[101.267,2.966],[101.267,2.983],[101.307,3.064],[101.336,3.065]]]},{"n":"Thailand","my":false,"r":[[[100.329,8.0],[100.439,7.478],[100.5,7.334],[100.569,7.229],[100.572,7.196],[100.547,7.197],[100.479,7.255],[100.425,7.268],[100.439,7.294],[100.421,7.37],[100.407,7.378],[100.407,7.528],[100.389,7.565],[100.36,7.579],[100.324,7.574],[100.288,7.518],[100.27,7.537],[100.277,7.577],[100.324,7.616],[100.328,7.655],[100.306,7.758],[100.288,7.788],[100.27,7.795],[100.212,7.782],[100.155,7.733],[100.144,7.7],[100.155,7.616],[100.184,7.515],[100.227,7.479],[100.277,7.363],[100.302,7.342],[100.371,7.332],[100.385,7.267],[100.428,7.245],[100.392,7.223],[100.436,7.16],[100.464,7.157],[100.493,7.136],[100.554,7.145],[100.59,7.18],[100.587,7.224],[100.767,6.983],[100.828,6.952],[100.85,6.963],[100.947,6.882],[100.997,6.856],[101.192,6.861],[101.231,6.88],[101.246,6.902],[101.318,6.876],[101.35,6.876],[101.328,6.919],[101.264,6.944],[101.292,6.954],[101.321,6.949],[101.386,6.905],[101.523,6.861],[101.566,6.833],[101.771,6.5],[101.807,6.464],[101.908,6.402],[102.02,6.296],[102.074,6.258],[102.07,6.127],[102.059,6.095],[101.933,5.981],[101.919,5.941],[101.912,5.86],[101.868,5.824],[101.854,5.797],[101.825,5.781],[101.8,5.74],[101.764,5.75],[101.728,5.787],[101.688,5.762],[101.667,5.765],[101.649,5.782],[101.631,5.828],[101.634,5.855],[101.606,5.867],[101.58,5.906],[101.559,5.911],[101.393,5.851],[101.318,5.809],[101.249,5.787],[101.235,5.72],[101.213,5.681],[101.148,5.639],[101.123,5.63],[101.105,5.637],[101.08,5.688],[101.058,5.71],[101.037,5.725],[101.008,5.725],[100.99,5.737],[100.965,5.792],[101.015,5.899],[101.073,5.919],[101.08,5.938],[101.094,6.086],[101.087,6.105],[101.051,6.135],[101.066,6.174],[101.091,6.189],[101.08,6.247],[101.022,6.242],[100.976,6.272],[100.954,6.269],[100.929,6.24],[100.857,6.248],[100.832,6.236],[100.821,6.26],[100.828,6.324],[100.81,6.356],[100.806,6.415],[100.774,6.448],[100.734,6.456],[100.731,6.493],[100.713,6.493],[100.648,6.448],[100.63,6.444],[100.518,6.481],[100.468,6.513],[100.389,6.522],[100.328,6.557],[100.281,6.689],[100.263,6.701],[100.212,6.689],[100.187,6.708],[100.166,6.696],[100.155,6.62],[100.166,6.566],[100.144,6.539],[100.144,6.48],[100.126,6.442],[100.108,6.48],[100.09,6.485],[100.104,6.534],[100.079,6.537],[100.065,6.507],[100.029,6.535],[100.0,6.567],[99.993,6.598],[99.96,6.598],[99.975,6.623],[99.96,6.66],[99.939,6.665],[99.928,6.692],[99.892,6.724],[99.867,6.763],[99.852,6.777],[99.824,6.77],[99.798,6.822],[99.712,6.854],[99.687,6.878],[99.69,6.936],[99.716,6.942],[99.708,6.961],[99.68,6.974],[99.687,7.013],[99.68,7.027],[99.694,7.06],[99.748,7.126],[99.741,7.136],[99.694,7.116],[99.676,7.123],[99.672,7.17],[99.615,7.136],[99.611,7.152],[99.582,7.157],[99.557,7.197],[99.539,7.245],[99.546,7.267],[99.568,7.278],[99.586,7.307],[99.604,7.376],[99.55,7.302],[99.525,7.312],[99.525,7.37],[99.521,7.383],[99.507,7.385],[99.489,7.336],[99.489,7.285],[99.471,7.28],[99.428,7.305],[99.377,7.321],[99.338,7.383],[99.348,7.424],[99.345,7.469],[99.33,7.503],[99.294,7.508],[99.309,7.528],[99.294,7.621],[99.258,7.621],[99.248,7.635],[99.262,7.643],[99.244,7.672],[99.215,7.68],[99.194,7.706],[99.136,7.744],[99.129,7.768],[99.111,7.706],[99.093,7.692],[99.057,7.699],[99.032,7.722],[99.028,7.788],[99.014,7.815],[99.064,7.859],[99.071,7.925],[99.05,7.905],[99.028,7.903],[98.999,7.942],[98.967,7.955],[98.96,7.976],[98.962,8.0],[100.329,8.0]],[[99.262,6.566],[99.219,6.537],[99.194,6.534],[99.158,6.554],[99.176,6.551],[99.197,6.571],[99.215,6.574],[99.208,6.574],[99.24,6.578],[99.262,6.566]],[[99.676,6.525],[99.658,6.493],[99.633,6.552],[99.6,6.583],[99.626,6.623],[99.622,6.652],[99.644,6.672],[99.658,6.724],[99.68,6.672],[99.68,6.625],[99.705,6.559],[99.701,6.534],[99.676,6.525]],[[99.384,7.275],[99.446,7.251],[99.453,7.239],[99.417,7.236],[99.384,7.194],[99.377,7.202],[99.384,7.275]],[[99.035,7.645],[99.075,7.609],[99.086,7.537],[99.118,7.479],[99.1,7.467],[99.057,7.505],[99.028,7.572],[99.021,7.636],[99.035,7.645]],[[99.129,7.645],[99.125,7.608],[99.107,7.594],[99.071,7.623],[99.046,7.663],[99.068,7.675],[99.104,7.67],[99.129,7.645]],[[98.61,8.0],[98.603,7.903],[98.589,7.905],[98.571,7.939],[98.567,7.993],[98.61,8.0]]]},{"n":"Brunei","my":false,"r":[[[115.145,4.886],[115.181,4.862],[115.207,4.825],[115.279,4.614],[115.268,4.556],[115.271,4.475],[115.286,4.435],[115.358,4.35],[115.361,4.33],[115.347,4.313],[115.325,4.315],[115.275,4.34],[115.253,4.339],[115.221,4.36],[115.171,4.36],[115.113,4.382],[115.091,4.406],[115.081,4.504],[115.027,4.659],[115.03,4.821],[115.048,4.801],[115.088,4.835],[115.131,4.852],[115.117,4.896],[115.124,4.908],[115.145,4.909],[115.145,4.886]],[[114.958,4.867],[114.955,4.835],[114.933,4.81],[114.857,4.806],[114.807,4.764],[114.742,4.73],[114.775,4.637],[114.789,4.462],[114.807,4.433],[114.847,4.423],[114.847,4.396],[114.829,4.34],[114.782,4.284],[114.782,4.264],[114.814,4.278],[114.818,4.259],[114.785,4.207],[114.767,4.133],[114.674,4.045],[114.627,4.016],[114.587,4.021],[114.569,4.065],[114.476,4.144],[114.433,4.247],[114.418,4.261],[114.361,4.254],[114.281,4.264],[114.278,4.295],[114.296,4.317],[114.289,4.362],[114.245,4.482],[114.217,4.487],[114.209,4.507],[114.141,4.551],[114.065,4.57],[114.001,4.602],[114.253,4.593],[114.328,4.607],[114.397,4.646],[114.53,4.693],[114.602,4.779],[114.724,4.875],[114.929,5.0],[115.059,5.054],[115.084,5.058],[115.102,5.049],[115.102,5.038],[115.048,4.999],[115.023,4.935],[114.958,4.867]]]},{"n":"Philippines","my":false,"r":[[[119.476,4.884],[119.505,4.764],[119.458,4.656],[119.458,4.843],[119.437,4.902],[119.458,4.902],[119.476,4.884]],[[119.818,4.805],[119.811,4.816],[119.833,4.821],[119.858,4.798],[119.818,4.805]],[[119.804,4.928],[119.843,4.904],[119.851,4.887],[119.843,4.865],[119.822,4.862],[119.8,4.881],[119.789,4.906],[119.804,4.928]],[[119.8,5.054],[119.753,5.036],[119.746,5.044],[119.768,5.098],[119.797,5.12],[119.807,5.119],[119.811,5.083],[119.8,5.054]],[[120.139,5.188],[120.121,5.218],[120.099,5.157],[120.085,5.151],[120.045,5.164],[120.027,5.161],[120.005,5.129],[119.98,5.127],[119.969,5.088],[119.955,5.075],[119.923,5.088],[119.89,5.06],[119.84,5.049],[119.818,5.06],[119.811,5.122],[119.822,5.13],[119.944,5.19],[119.966,5.223],[120.038,5.242],[120.052,5.259],[120.088,5.259],[120.092,5.282],[120.135,5.318],[120.207,5.348],[120.218,5.33],[120.221,5.269],[120.243,5.274],[120.254,5.252],[120.229,5.129],[120.218,5.115],[120.185,5.137],[120.189,5.196],[120.182,5.205],[120.167,5.183],[120.139,5.188]],[[118.533,7.035],[118.544,7.013],[118.537,7.006],[118.522,7.013],[118.529,6.979],[118.519,6.971],[118.447,6.983],[118.429,7.006],[118.432,7.027],[118.457,7.04],[118.511,7.047],[118.533,7.035]],[[117.086,7.873],[117.057,7.836],[117.025,7.822],[117.035,7.805],[117.025,7.798],[116.996,7.807],[117.003,7.824],[116.956,7.922],[116.96,8.0],[117.079,8.0],[117.071,7.977],[117.086,7.922],[117.079,7.906],[117.086,7.873]]]},{"n":"Singapore","my":false,"r":[[[103.931,1.4],[104.003,1.373],[103.953,1.318],[103.906,1.309],[103.827,1.264],[103.791,1.269],[103.755,1.297],[103.647,1.309],[103.64,1.323],[103.694,1.421],[103.719,1.431],[103.762,1.431],[103.805,1.449],[103.856,1.439],[103.931,1.4]]]}];</script>
+<script>
+
+{
+const SEV=["no_flood","ankle","knee","waist","above_waist"];
+const NAME={no_flood:"No flood",ankle:"Ankle",knee:"Knee",waist:"Waist",above_waist:"Above waist"};
+const MS={no_flood:"tiada banjir",ankle:"paras buku lali",knee:"paras lutut",waist:"paras pinggang",above_waist:"melebihi pinggang"};
+const COL={no_flood:"#9aa5ad",ankle:"#7cc6e8",knee:"#2a86c9",waist:"#f08a24",above_waist:"#d62839"};
+const W8={no_flood:0,ankle:1,knee:2,waist:3.5,above_waist:5};
+const LCOL={Low:"#3aa76d",Medium:"#e3b505",High:"#f08a24",Severe:"#d62839"};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const t0=Date.now();
+const SPOTS=[[6.1254,102.2386,"knee"],[6.1301,102.2433,"waist"],[6.1188,102.2311,"ankle"],[6.1402,102.2520,"above_waist"],[6.1100,102.2600,"knee"],[6.1340,102.2290,"waist"]];
+const TXT={ankle:"Air naik sikit depan rumah",knee:"Banjir paras lutut, jalan ditutup",waist:"Air paras pinggang, kereta tak boleh lalu",above_waist:"Tolong! Terperangkap, air paras dada"};
+const samples=[];let sn=1;
+for(const[la,lo,lv]of SPOTS){const n=2+Math.floor(rnd()*4);for(let i=0;i<n;i++){const conf=+(0.55+rnd()*0.42).toFixed(2);const unsure=conf<0.7;
+ samples.push({id:"S"+sn++,src:"sample",t:t0-rnd()*10*3600e3,lat:la+(rnd()-.5)*.004,lon:lo+(rnd()-.5)*.004,sev:lv,conf,urg:lv==="above_waist"?"high":"medium",text:TXT[lv],status:unsure?"needs_review":"verified",reasons:unsure?[`Low confidence (${conf.toFixed(2)})`]:[],thumb:null})}}
+samples.push({id:"S"+sn++,src:"sample",t:t0-2*3600e3,lat:6.1215,lon:102.2480,sev:"no_flood",conf:0.91,urg:"low",text:"Jalan basah lepas hujan",status:"rejected",reasons:["No flood visible in photo"],thumb:null});
+samples.push({id:"S"+sn++,src:"sample",t:t0-3600e3,lat:6.1310,lon:102.2440,sev:"waist",conf:0.83,urg:"medium",text:"banjir teruk",status:"needs_review",reasons:["Same photo as report S4 (hash distance 2)"],thumb:null});
+
+let live=[],mine=[],reviews={},localRev={},db=null,dbState="connecting";
+const all=()=>[...($("showSample").checked?samples:[]),...live,...mine.filter(m=>!live.some(l=>l.id===m.id))].map(r=>({...r,status:(localRev[r.id]||reviews[r.id]||{}).status||r.status}));
+
+const num=(v,a,b)=>typeof v==="number"&&isFinite(v)&&v>=a&&v<=b?v:null;
+function norm(id,v){if(!v||typeof v!=="object")return null;const lat=num(v.lat,0.5,7.5),lon=num(v.lon,99,120);if(lat==null||lon==null||!SEV.includes(v.sev))return null;
+ return{id:String(id).slice(0,40),src:"live",t:num(v.t,0,9e15)??Date.now(),lat,lon,sev:v.sev,conf:num(v.conf,0,1),urg:["high","medium","low"].includes(v.urg)?v.urg:"low",
+  text:String(v.text??"").slice(0,300),status:["verified","needs_review","rejected"].includes(v.status)?v.status:"needs_review",
+  reasons:Array.isArray(v.reasons)?v.reasons.slice(0,6).map(x=>String(x).slice(0,160)):[],
+  hash:typeof v.hash==="string"&&/^[01]{64}$/.test(v.hash)?v.hash:null,
+  thumb:typeof v.thumb==="string"&&v.thumb.startsWith("data:image/jpeg;base64,")&&v.thumb.length<80000?v.thumb:null,
+  why:String(v.why??"").slice(0,240)}}
+
+const hav=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const rainFactor=mm=>mm>=150?2:mm>=60?1.6:mm>=20?1.25:1;
+const level=s=>s>=12?"Severe":s>=6?"High":s>=2.5?"Medium":"Low";
+const decay=h=>0.5**(Math.max(0,h)/6);
+
+/* ---------- filters, replay, focus ---------- */
+const show={no_flood:false,ankle:true,knee:true,waist:true,above_waist:true,needs_review:true};
+let back=12,focus=-1,playing=null,seen=new Set(),firstLoad=true,fresh=new Set();
+const viewNow=()=>Date.now()-(12-back)*3600e3;
+const visible=R=>R.filter(r=>show[r.sev]&&(show.needs_review||r.status!=="needs_review"));
+
+function clusters(R,now){
+ const P=R.filter(r=>r.status==="verified"&&r.sev!=="no_flood"&&r.conf!=null&&r.t<=now);const lab=P.map(()=>-1);let c=0;
+ const nb=i=>P.map((q,j)=>hav(P[i],q)<=0.5?j:-1).filter(j=>j>=0);
+ for(let i=0;i<P.length;i++){if(lab[i]!==-1)continue;const N=nb(i);if(N.length<2)continue;lab[i]=c;const st=[...N];
+  while(st.length){const j=st.pop();if(lab[j]===-1){lab[j]=c;const M=nb(j);if(M.length>=2)st.push(...M)}}c++}
+ const rf=rainFactor(+$("rain").value);const out=[];
+ for(let k=0;k<c;k++){const m=P.filter((_,i)=>lab[i]===k);
+  const base=m.reduce((s,r)=>s+W8[r.sev]*r.conf*decay((now-r.t)/3600e3),0);
+  const worst=m.reduce((a,r)=>W8[r.sev]>W8[a]?r.sev:a,"ankle");
+  out.push({lat:m.reduce((s,r)=>s+r.lat,0)/m.length,lon:m.reduce((s,r)=>s+r.lon,0)/m.length,n:m.length,live:m.filter(r=>r.src==="live").length,base,score:base*rf,lvl:level(base*rf),worst})}
+ return out.sort((a,b)=>b.score-a.score)}
+
+const URG={terperangkap:3,tolong:2,selamatkan:3,bantuan:1,bot:2,perahu:2,"warga emas":2,"orang tua":2,bayi:2,sakit:2,lemas:3,hanyut:3,kecemasan:2,trapped:3,help:2,rescue:3,boat:2,elderly:2,baby:2,sick:2,roof:3,drowning:3,emergency:2,bumbung:3};
+const DEPTH=[["above_waist",["paras dada","leher","chest","neck","bumbung","roof","tenggelam","submerged"]],["waist",["pinggang","waist","peha","thigh"]],["knee",["lutut","knee"]],["ankle",["buku lali","ankle","sikit","sedikit"]]];
+function analyse(t){t=(t||"").toLowerCase();let s=0;for(const k in URG)if(new RegExp("\\b"+k+"\\b").test(t))s+=URG[k];
+ let d=null;for(const[c,ks]of DEPTH)if(ks.some(k=>t.includes(k))){d=c;break}
+ return{score:s,urg:s>=3?"high":s>=1?"medium":"low",depth:d,flood:/banjir|flood|air naik|limpah/.test(t)}}
+function canvasOf(img,max){const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c}
+function dhash(img){const c=document.createElement("canvas");c.width=9;c.height=8;const x=c.getContext("2d");x.drawImage(img,0,0,9,8);const d=x.getImageData(0,0,9,8).data;let bits="";
+ for(let y=0;y<8;y++)for(let i=0;i<8;i++){const p=(y*9+i)*4,q=p+4;bits+=(d[p]+d[p+1]+d[p+2])>(d[q]+d[q+1]+d[q+2])?"1":"0"}return bits}
+const ham=(a,b)=>[...a].reduce((s,c,i)=>s+(c!==b[i]),0);
+/* ---------- places: towns and land outline ---------- */
+const TOWNS=[["Kota Bharu","Kelantan",6.125,102.238,1],["Pasir Mas","Kelantan",6.049,102.140],["Tumpat","Kelantan",6.198,102.171],["Rantau Panjang","Kelantan",6.012,101.975],["Tanah Merah","Kelantan",5.808,102.147],["Machang","Kelantan",5.765,102.215],["Kuala Krai","Kelantan",5.531,102.201],["Pasir Puteh","Kelantan",5.835,102.402],["Bachok","Kelantan",6.066,102.395],["Gua Musang","Kelantan",4.880,101.968],
+["Kuala Terengganu","Terengganu",5.329,103.137,1],["Marang","Terengganu",5.208,103.206],["Dungun","Terengganu",4.758,103.416],["Kemaman (Chukai)","Terengganu",4.232,103.420],["Jerteh (Besut)","Terengganu",5.737,102.494],["Kuala Berang","Terengganu",5.071,103.009],["Permaisuri (Setiu)","Terengganu",5.517,102.744],
+["Kuantan","Pahang",3.808,103.326,1],["Pekan","Pahang",3.493,103.390],["Temerloh","Pahang",3.450,102.418],["Maran","Pahang",3.586,102.773],["Jerantut","Pahang",3.936,102.362],["Kuala Lipis","Pahang",4.184,102.042],["Raub","Pahang",3.793,101.857],["Bentong","Pahang",3.522,101.909],["Rompin","Pahang",2.796,103.489],
+["Johor Bahru","Johor",1.492,103.741,1],["Kota Tinggi","Johor",1.738,103.899],["Segamat","Johor",2.514,102.815],["Batu Pahat","Johor",1.853,102.933],["Muar","Johor",2.044,102.568],["Kluang","Johor",2.030,103.318],["Mersing","Johor",2.431,103.836],
+["Kuala Lumpur","WP Kuala Lumpur",3.139,101.687,1],["Shah Alam","Selangor",3.073,101.518,1],["Klang","Selangor",3.044,101.446],["Petaling Jaya","Selangor",3.107,101.607],["Subang Jaya","Selangor",3.050,101.585],["Kajang","Selangor",2.993,101.787],["Kuala Selangor","Selangor",3.340,101.250],["Sepang","Selangor",2.690,101.750],
+["Seremban","Negeri Sembilan",2.726,101.938,1],["Melaka","Melaka",2.189,102.251,1],["Ipoh","Perak",4.597,101.090,1],["Teluk Intan","Perak",4.026,101.021],["Taiping","Perak",4.851,100.741],["George Town","Pulau Pinang",5.414,100.329,1],["Alor Setar","Kedah",6.121,100.367,1],["Sungai Petani","Kedah",5.647,100.488],["Kangar","Perlis",6.441,100.198,1],
+["Kuching","Sarawak",1.553,110.359,1],["Sibu","Sarawak",2.288,111.831],["Bintulu","Sarawak",3.171,113.041],["Miri","Sarawak",4.399,113.991],["Kota Kinabalu","Sabah",5.980,116.073,1],["Beaufort","Sabah",5.347,115.746],["Keningau","Sabah",5.338,116.160],["Sandakan","Sabah",5.840,118.117],["Tawau","Sabah",4.245,117.891]];
+const townLabel=t=>`${t[0]}, ${t[1]}`;
+function nearest(la,lo){let best=null,bd=1e9;for(const t of TOWNS){const d=hav({lat:la,lon:lo},{lat:t[2],lon:t[3]});if(d<bd){bd=d;best=t}}return{t:best,d:bd}}
+function placeName(la,lo){const{t,d}=nearest(la,lo);return d<1?`${t[0]}, ${t[1]}`:d<40?`about ${d.toFixed(1)} km from ${t[0]}, ${t[1]}`:`${la.toFixed(3)}, ${lo.toFixed(3)}`}
+$("townList").innerHTML=TOWNS.map(t=>`<option value="${esc(townLabel(t))}"></option>`).join("");
+const LAND=(window.BANJIR_LAND||[]).map(c=>({my:c.my,r:c.r.map(ring=>{let a=1e9,b=-1e9,cc=1e9,dd=-1e9;for(const[x,y]of ring){a=Math.min(a,x);b=Math.max(b,x);cc=Math.min(cc,y);dd=Math.max(dd,y)}return{ring,bb:[a,b,cc,dd]}})}));
+function setPlace(la,lo,label){$("lat").value=la.toFixed(5);$("lon").value=lo.toFixed(5);const pt=$("placeTxt");pt.className="place";pt.textContent="📍 "+(label||placeName(la,lo))}
+$("town").addEventListener("change",()=>{const v=$("town").value.trim().toLowerCase();const t=TOWNS.find(t=>townLabel(t).toLowerCase()===v||t[0].toLowerCase()===v);
+ if(t){setPlace(t[2],t[3],townLabel(t)+" (town centre; tap Map to be more exact)")}else if(v){const pt=$("placeTxt");pt.className="place none";pt.textContent="Town not in the list. Tap Map and drop the pin instead."}});
+
+const OSM="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+function addLand(map,onTown){map.getContainer().classList.add("sea");const tl=[];
+ for(const c of LAND)for(const{ring}of c.r)L.polygon(ring.map(([x,y])=>[y,x]),{color:c.my?"#7d97a8":"#a7b6c0",weight:1,fillColor:c.my?"#fbfcf8":"#e9ece6",fillOpacity:1,interactive:false}).addTo(map).bringToBack();
+ for(const t of TOWNS){const m=L.circleMarker([t[2],t[3]],{radius:t[4]?4:3,color:"#24384a",weight:1,fillColor:"#24384a",fillOpacity:.8,interactive:!!onTown}).addTo(map);
+  m.bindTooltip(t[0],{permanent:true,direction:"right",className:"town-lbl",offset:[4,0]});if(onTown)m.on("click",ev=>{L.DomEvent.stopPropagation(ev);onTown(t)});tl.push([m,t])}
+ const lbls=()=>{const z=map.getZoom();for(const[m,t]of tl){const on=z>=8||(t[4]&&z>=5);on?m.openTooltip():m.closeTooltip()}};map.on("zoomend",lbls);lbls()}
+function addBase(map,onTown){const st={street:false,fell:false};
+ const tl=L.tileLayer(OSM,{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
+ let ok=0,bad=0;const fall=()=>{if(st.fell||ok)return;st.fell=true;map.removeLayer(tl);addLand(map,onTown);if(st.onfall)st.onfall()};
+ tl.on("tileload",()=>{ok++;st.street=true});tl.on("tileerror",()=>{bad++;if(!ok&&bad>=2)fall()});tl.addTo(map);setTimeout(fall,6000);return st}
+let lmap=null,pin=null,pend=null;
+function openMap(){$("mapModal").classList.add("open");
+ if(!window.L){$("mPlace").textContent="Map could not load. Type your town instead.";return}
+ if(!lmap){lmap=L.map("pickMap",{zoomControl:true,attributionControl:true,maxBounds:[[-1,97],[9,122]],minZoom:5,maxZoom:19});
+  lmap.attributionControl.setPrefix("Leaflet");addBase(lmap,t=>choose(t[2],t[3],townLabel(t)));
+  lmap.on("click",e=>choose(e.latlng.lat,e.latlng.lng));lmap.fitBounds([[0.8,99.6],[7.4,119.3]])}
+ setTimeout(()=>{lmap.invalidateSize();const la=+$("lat").value,lo=+$("lon").value;if($("lat").value){lmap.setView([la,lo],16);choose(la,lo)}},60)}
+function choose(la,lo,label){if(!(la>0.5&&la<7.6&&lo>99.3&&lo<119.5)){$("mPlace").textContent="That point is outside Malaysia. Tap again.";return}
+ pend={la,lo,label:label||placeName(la,lo)};if(pin)pin.setLatLng([la,lo]);else pin=L.circleMarker([la,lo],{radius:10,color:"#fff",weight:3,fillColor:"#d62839",fillOpacity:1}).addTo(lmap);
+ $("mPlace").textContent="📍 "+pend.label;$("mOk").disabled=false}
+function closeMap(){$("mapModal").classList.remove("open");$("openMap").focus()}
+$("openMap").addEventListener("click",openMap);$("mCancel").addEventListener("click",closeMap);
+$("mOk").addEventListener("click",()=>{if(pend){setPlace(pend.la,pend.lo,pend.label);$("town").value=""}closeMap()});
+$("mapModal").addEventListener("click",e=>{if(e.target.id==="mapModal")closeMap()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("mapModal").classList.contains("open"))closeMap()});
+const goTown=()=>{const v=$("mTown").value.trim().toLowerCase();const t=TOWNS.find(t=>townLabel(t).toLowerCase()===v||t[0].toLowerCase()===v);if(t&&lmap){lmap.setView([t[2],t[3]],15);choose(t[2],t[3],townLabel(t))}};
+$("mGo").addEventListener("click",goTown);$("mTown").addEventListener("change",goTown);
+
+/* ---------- rain scenario and forecasts ---------- */
+const PRESETS={dry:[5,"steady"],normal:[60,"steady"],heavy:[130,"surge"],extreme:[260,"surge"]};
+function rainSeries(){ // hourly mm for next 48 h
+ const R24=+$("rain").value,pat=$("pattern").value,h0=new Date().getHours();let w=[];
+ for(let h=0;h<48;h++){const hr=(h0+h)%24;
+  if(pat==="steady")w.push(1);
+  else if(pat==="storm"){const d=Math.min(Math.abs(hr-18),24-Math.abs(hr-18));w.push(0.15+Math.exp(-(d*d)/(2*2.5*2.5))*3)}
+  else w.push(0.3+Math.min(h,30)/12+Math.exp(-((h-28)**2)/40)*2)}
+ const s24=w.slice(0,24).reduce((a,b)=>a+b,0);const day2=pat==="steady"?0.6:pat==="storm"?0.35:1;
+ return w.map((v,h)=>R24*v/s24*(h<24?1:day2))}
+let rs=1;const rr=()=>(rs=rs*16807%2147483647)/2147483647;
+const gauss=()=>{let u=rr()||1e-9,v=rr();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+function riverForecast(rain){ // lagged linear reservoir ensemble
+ rs=12345;const L0=Math.max(1,+$("lvl0").value||3.4),base=2.8,runs=[];
+ for(let k=0;k<40;k++){const m=Math.exp(0.35*gauss()),a=0.018*(0.8+0.4*rr()),b=0.06*(0.85+0.3*rr()),lag=5+Math.floor(rr()*4);
+  let L=L0;const out=[L];for(let h=1;h<=48;h++){const p=h-lag>=0?rain[h-lag]*m:rain[0]*m*0.5;L=L+a*p-b*(L-base)*(L>6?1+0.6*(L-6):1);out.push(L)}runs.push(out)}
+ const q=(arr,p)=>{const s=[...arr].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(p*s.length))]};
+ const med=[],lo=[],hi=[];for(let h=0;h<=48;h++){const col=runs.map(r=>r[h]);med.push(q(col,.5));lo.push(q(col,.1));hi.push(q(col,.9))}
+ const pk=med.reduce((a,v,i)=>v>med[a]?i:a,0);
+ const cross=th=>{const i=med.findIndex(v=>v>=th);return i<0?null:i};
+ const pDanger=runs.filter(r=>Math.max(...r)>=6).length/runs.length;
+ return{med,lo,hi,peak:med[pk],peakH:pk,alertH:cross(4),warnH:cross(5),dangerH:cross(6),pDanger}}
+function riskForecast(areas,rain){
+ return areas.slice(0,3).map(a=>{const w=W8[a.worst]*0.8,rate=0.05*Math.min(3,a.n)/2,vals=[];
+  for(let h=0;h<=24;h++){let s=a.base*decay(h);for(let j=0;j<h;j++)s+=rate*rain[j]*w*decay(h-j)/10;
+   const r24=rain.slice(h,h+24).reduce((x,y)=>x+y,0);vals.push(s*rainFactor(r24))}return vals})}
+
+/* ---------- small chart helper ---------- */
+function chart(svg,o){const box=svg.parentElement,W=box.clientWidth,H=box.clientHeight;if(!W)return;
+ const m={l:44,r:o.rlab?92:14,t:o.top||14,b:28},iw=W-m.l-m.r,ih=H-m.t-m.b,n=o.n;
+ const ymin=o.ymin??0,ymax=o.ymax;const X=i=>m.l+i/(n-1||1)*iw,Y=v=>m.t+ih-(v-ymin)/(ymax-ymin)*ih;
+ let g="";const ticks=5;for(let i=0;i<=ticks;i++){const v=ymin+(ymax-ymin)*i/ticks;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${o.yfmt(v)}</text>`}
+ const xt=W<520?Math.max(1,Math.round((n-1)/4)):Math.max(1,Math.round((n-1)/8));
+ for(let i=0;i<n;i+=xt)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${o.xfmt(i)}</text>`;
+ if(o.top&&o.topBars){const mx=Math.max(1,...o.topBars);const bw=iw/n*0.8;o.topBars.forEach((v,i)=>{const hh=v/mx*(m.t-18);g+=`<rect x="${X(i)-bw/2}" y="4" width="${bw}" height="${hh}" fill="#4fb3e8" opacity=".7"/>`});g+=`<text x="${W-m.r+6}" y="16">rain mm/h</text>`}
+ (o.hlines||[]).forEach(h=>{if(h.y<ymin||h.y>ymax)return;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(h.y)}" y2="${Y(h.y)}" stroke="${h.c}" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${W-m.r+6}" y="${Y(h.y)+4}" style="fill:${h.c}">${h.t}</text>`});
+ if(o.band){const up=o.band.hi.map((v,i)=>`${X(i)},${Y(v)}`).join(" "),dn=o.band.lo.map((v,i)=>`${X(i)},${Y(v)}`).reverse().join(" ");g+=`<polygon points="${up} ${dn}" fill="#2a86c9" opacity=".18"/>`}
+ if(o.stack){const bw=Math.max(2,iw/n*0.7);o.stack.forEach((col,i)=>{let acc=0;col.forEach(([v,c])=>{if(!v)return;g+=`<rect x="${X(i)-bw/2}" y="${Y(acc+v)}" width="${bw}" height="${Y(acc)-Y(acc+v)}" fill="${c}"/>`;acc+=v})})}
+ (o.series||[]).forEach(s=>{g+=`<polyline points="${s.v.map((v,i)=>`${X(i)},${Y(Math.min(ymax,v))}`).join(" ")}" fill="none" stroke="${s.c}" stroke-width="${s.w||2.5}" stroke-linejoin="round"/>`;
+  if(s.label){const i=s.v.length-1;g+=`<text x="${X(i)+6}" y="${Y(Math.min(ymax,s.v[i]))+4}" style="fill:${s.c};font-weight:600">${s.label}</text>`}});
+ if(o.mark){const{i,v,t}=o.mark;g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="#0b3d5c" stroke="var(--bg)" stroke-width="2"/><text x="${Math.min(X(i),W-m.r-60)}" y="${Y(v)-10}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${t}</text>`}
+ svg.innerHTML=g}
+const hh=h=>{const d=new Date(Date.now()+h*3600e3);return d.getHours().toString().padStart(2,"0")+":00"};
+const rel=h=>h===0?"now":"+"+h+"h";
+
+/* ---------- plot ---------- */
+const svg=$("plot"),fig=$("fig");
+function drawSvg(){
+ const Wd=fig.clientWidth,H=fig.clientHeight;if(!Wd)return;const m={l:58,r:16,t:16,b:34};const vn=viewNow();
+ const ALL=all(),R=visible(ALL).filter(r=>r.t<=vn),A=clusters(ALL,vn);
+ const P=ALL.length?ALL:[{lat:6.125,lon:102.24}];let la0=Math.min(...P.map(r=>r.lat))-.006,la1=Math.max(...P.map(r=>r.lat))+.006,lo0=Math.min(...P.map(r=>r.lon))-.006,lo1=Math.max(...P.map(r=>r.lon))+.006;
+ const mid=(la0+la1)/2,kx=Math.cos(mid*Math.PI/180),iw=Wd-m.l-m.r,ih=H-m.t-m.b;const sc=Math.min(iw/((lo1-lo0)*kx),ih/(la1-la0));
+ const ox=m.l+(iw-(lo1-lo0)*kx*sc)/2,oy=m.t+(ih-(la1-la0)*sc)/2;
+ const X=lo=>ox+(lo-lo0)*kx*sc,Y=la=>oy+(la1-la)*sc,RR=Math.max(18,0.5*sc/111.2);
+ const span=Math.max(la1-la0,(lo1-lo0)),step=span>2?1:span>0.4?0.1:span>0.08?0.02:0.01,dp=step>=1?0:step>=0.1?1:2;
+ let g="";
+ for(let v=Math.ceil(lo0/step)*step;v<=lo1;v+=step){const x=X(v);g+=`<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H-m.b}" stroke="var(--line)"/>`;if(Wd>=520||Math.round(v/step)%2===0)g+=`<text x="${x}" y="${H-12}" text-anchor="middle">${v.toFixed(dp)}°E</text>`}
+ for(let v=Math.ceil(la0/step)*step;v<=la1;v+=step){const y=Y(v);g+=`<line x1="${m.l}" x2="${Wd-m.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${m.l-6}" y="${y+4}" text-anchor="end">${v.toFixed(dp)}°N</text>`}
+ g=`<rect x="0" y="0" width="${Wd}" height="${H}" fill="light-dark(#d9ecf6,#0c2433)"/>`+(()=>{let p="";for(const c of LAND){let d="";for(const{ring,bb}of c.r){if(bb[1]<lo0||bb[0]>lo1||bb[3]<la0||bb[2]>la1)continue;d+="M"+ring.map(([x,y])=>X(x).toFixed(1)+","+Y(y).toFixed(1)).join("L")+"Z"}if(d)p+=`<path d="${d}" fill="${c.my?"light-dark(#fbfcf8,#16293a)":"light-dark(#e9ece6,#112231)"}" stroke="var(--mute)" stroke-opacity=".5" stroke-width="1"/>`}return p})()+g;
+ for(const t of TOWNS){if(t[2]<la0||t[2]>la1||t[3]<lo0||t[3]>lo1)continue;if(span>3&&!t[4])continue;g+=`<circle cx="${X(t[3])}" cy="${Y(t[2])}" r="2.5" fill="var(--mute)"/><text x="${X(t[3])+5}" y="${Y(t[2])-5}" style="font-size:11px">${esc(t[0])}</text>`}
+ A.forEach((a,i)=>{g+=`<circle cx="${X(a.lon)}" cy="${Y(a.lat)}" r="${RR}" fill="${LCOL[a.lvl]}" fill-opacity="${i===focus?.28:.14}" stroke="${LCOL[a.lvl]}" stroke-width="${i===focus?4:2}"/><text x="${X(a.lon)}" y="${Y(a.lat)-RR-6}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${a.lvl}</text>`});
+ for(const r of R){if(r.status==="rejected")continue;const rev=r.status==="needs_review";
+  g+=`<circle class="${fresh.has(r.id)?"pulse":""}" data-id="${esc(r.id)}" cx="${X(r.lon)}" cy="${Y(r.lat)}" r="${r.urg==="high"?9:7}" fill="${COL[r.sev]}" fill-opacity="${r.conf==null?.5:(.3+.7*r.conf).toFixed(2)}" stroke="${rev?"var(--ink)":COL[r.sev]}" stroke-width="${rev?2.5:1.5}" style="cursor:pointer"><title>${esc(r.id)} ${NAME[r.sev]}</title></circle>`}
+ if(back<12)g+=`<text x="${Wd-m.r-6}" y="${m.t+16}" text-anchor="end" style="fill:var(--ink);font-weight:600;font-size:14px">Replay: ${new Date(vn).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</text>`;
+ svg.innerHTML=g}
+let dmap=null,dLayer=null,fitted=false,deskBase=null;
+function draw(){if(!window.L){$("dmap").style.display="none";drawSvg();return}
+ if(!dmap){svg.style.display="none";dmap=L.map("dmap",{zoomControl:true,maxZoom:19});dmap.attributionControl.setPrefix("Leaflet");deskBase=addBase(dmap,null);
+  deskBase.onfall=()=>{$("mapNote").textContent="Outline map (this host blocks street map images). Ring = risk area, 500 m. Black outline = waiting for review. Click a pin for details."};
+  dLayer=L.layerGroup().addTo(dmap);dmap.setView([6.125,102.24],13)}
+ dmap.invalidateSize();const vn=viewNow(),ALL=all(),R=visible(ALL).filter(r=>r.t<=vn),A=clusters(ALL,vn);dLayer.clearLayers();
+ A.forEach((a,i)=>{L.circle([a.lat,a.lon],{radius:500,color:LCOL[a.lvl],weight:i===focus?4:2,fillColor:LCOL[a.lvl],fillOpacity:i===focus?.28:.14,interactive:false}).addTo(dLayer)
+  .bindTooltip(`Area ${i+1}: ${a.lvl}`,{permanent:true,direction:"top",className:"town-lbl",offset:[0,-6]})});
+ for(const r of R){if(r.status==="rejected")continue;const rev=r.status==="needs_review";
+  L.circleMarker([r.lat,r.lon],{radius:r.urg==="high"?9:7,color:rev?"#0d1b26":COL[r.sev],weight:rev?2.5:1.5,fillColor:COL[r.sev],fillOpacity:r.conf==null?.5:.3+.7*r.conf,className:fresh.has(r.id)?"pulse":""})
+   .on("click",()=>showDetail(r)).bindTooltip(`${NAME[r.sev]} · ${esc(nearest(r.lat,r.lon).t[0])}`).addTo(dLayer)}
+ if(!fitted&&R.length){dmap.fitBounds(L.latLngBounds(R.map(r=>[r.lat,r.lon])).pad(0.25));fitted=true}
+ if(back<12)$("viewNote").textContent="Replay: "+new Date(vn).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
+$("fitAll").addEventListener("click",()=>{const R=visible(all());if(dmap&&R.length)dmap.fitBounds(L.latLngBounds(R.map(r=>[r.lat,r.lon])).pad(0.25))});
+const roPlot=new ResizeObserver(()=>draw());roPlot.observe(fig);
+svg.addEventListener("click",e=>{const i=e.target.getAttribute&&e.target.getAttribute("data-id");if(!i)return;const r=all().find(x=>x.id===i);if(r)showDetail(r)});
+function showDetail(r){
+ $("detail").innerHTML=`<b>${esc(r.id)} ${NAME[r.sev]}</b><span class="tag">${r.src}</span> · ${r.conf==null?"no AI score":"AI confidence "+Math.round(r.conf*100)+"%"} · ${r.status.replace("_"," ")} · urgency ${r.urg} · ${ago(r.t)}<br>📍 ${esc(placeName(r.lat,r.lon))}<br>“${esc(r.text)}”${r.why?"<br>AI: "+esc(r.why):""}`}
+const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60e3));return m<1?"just now":m<60?m+" min ago":Math.floor(m/60)+" h "+(m%60)+" min ago"};
+
+/* ---------- forecast charts ---------- */
+let lastFc=null;
+function drawCharts(){
+ const now=Date.now(),ALL=all(),A=clusters(ALL,now),rain=rainSeries(),rv=riverForecast(rain);lastFc=rv;
+ const ymax=Math.max(7,Math.ceil(Math.max(...rv.hi)+0.5));
+ const lvlOf=v=>v>=6?"Danger":v>=5?"Warning":v>=4?"Alert":"Normal";
+ $("rvTitle").textContent=rv.dangerH!=null?`River expected to pass danger level in about ${rv.dangerH} h`:rv.warnH!=null?`River expected to reach warning level in about ${rv.warnH} h`:rv.alertH!=null?`River expected to reach alert level in about ${rv.alertH} h`:"River expected to stay below alert level";
+ $("rvStats").innerHTML=[["Peak (median)",rv.peak.toFixed(2)+" m"],["Peak time",rel(rv.peakH)+" ("+hh(rv.peakH)+")"],["Status at peak",lvlOf(rv.peak)],["Chance of danger level",Math.round(rv.pDanger*100)+"%"],["Rain, 48 h",Math.round(rain.reduce((a,b)=>a+b,0))+" mm"]].map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join("");
+ $("kPeak").textContent=rv.peak.toFixed(1)+" m";
+ chart($("cRiver"),{n:49,ymin:Math.min(2,Math.floor(Math.min(...rv.lo))),ymax,yfmt:v=>v.toFixed(1)+" m",xfmt:rel,top:46,topBars:rain,rlab:true,band:{lo:rv.lo,hi:rv.hi},
+  series:[{v:rv.med,c:"#0b3d5c",w:3}],hlines:[{y:4,t:"Alert 4.0",c:"#e3b505"},{y:5,t:"Warning 5.0",c:"#f08a24"},{y:6,t:"Danger 6.0",c:"#d62839"}],mark:{i:rv.peakH,v:rv.peak,t:"Peak "+rv.peak.toFixed(2)+" m"}});
+ const rf=riskForecast(A,rain),cols=["#0b3d5c","#f08a24","#7a4fb3"];
+ if(!rf.length){$("cRisk").innerHTML=`<text x="20" y="40" style="font-size:14px">No risk areas yet. Verified reports close together will appear here.</text>`;$("rkTitle").textContent="Risk score by area, next 24 h"}
+ else{const mx=Math.max(14,...rf.flat())*1.1;const pk=rf.map(v=>Math.max(...v));const i0=pk.indexOf(Math.max(...pk));const peakLvl=level(pk[i0]);
+  const nowL=level(rf[i0][0]),endL=level(rf[i0][24]);$("rkTitle").textContent=peakLvl!==nowL?`Area ${i0+1} may rise from ${nowL} to ${peakLvl} within 24 h`:endL!==nowL?`Area ${i0+1} stays ${nowL} for now, easing to ${endL} by +24 h`:`Area ${i0+1} stays ${nowL} over the next 24 h`;
+  chart($("cRisk"),{n:25,ymax:mx,yfmt:v=>v.toFixed(0),xfmt:rel,rlab:true,hlines:[{y:2.5,t:"Medium",c:"#c9a000"},{y:6,t:"High",c:"#f08a24"},{y:12,t:"Severe",c:"#d62839"}],
+   series:rf.map((v,i)=>({v,c:cols[i],w:i===focus?4:2.5,label:"Area "+(i+1)}))})}
+ const bins=[];for(let i=11;i>=0;i--){const t1=now-i*3600e3,t0=t1-3600e3;const inb=ALL.filter(r=>r.status!=="rejected"&&r.t>t0&&r.t<=t1);bins.push(SEV.slice(1).map(s=>[inb.filter(r=>r.sev===s).length,COL[s]]))}
+ const tot=bins.map(b=>b.reduce((a,[v])=>a+v,0)),busiest=tot.indexOf(Math.max(...tot));
+ $("hiTitle").textContent=Math.max(...tot)?`Busiest hour: ${tot[busiest]} reports, ${11-busiest===0?"this hour":(11-busiest)+" h ago"}`:"No reports in the last 12 h";
+ chart($("cHist"),{n:12,ymax:Math.max(4,Math.max(...tot)+1),yfmt:v=>Math.round(v),xfmt:i=>i===11?"now":"-"+(11-i)+"h",stack:bins});
+}
+const roCharts=new ResizeObserver(()=>drawCharts());["fRiver","fRisk","fHist"].forEach(i=>roCharts.observe($(i)));
+
+/* ---------- render ---------- */
+function render(){
+ const ALL=all(),now=Date.now(),A=clusters(ALL,now);
+ for(const r of ALL){if(!seen.has(r.id)){if(!firstLoad&&r.src==="live"){fresh.add(r.id);setTimeout(()=>{fresh.delete(r.id)},6000)}seen.add(r.id)}}
+ firstLoad=false;
+ $("kTotal").textContent=ALL.filter(r=>now-r.t<=12*3600e3).length;$("kVer").textContent=ALL.filter(r=>r.status==="verified").length;$("kRev").textContent=ALL.filter(r=>r.status==="needs_review").length;
+ const hi=A.filter(a=>a.lvl==="High"||a.lvl==="Severe");$("kHigh").textContent=hi.length;
+ $("finding").textContent=hi.length?`${hi.length} flood risk area${hi.length>1?"s":""} at High or Severe`:A.length?`${A.length} risk area${A.length>1?"s":""} forming, none High yet`:"No flood risk areas right now";
+ $("rainV").textContent=$("rain").value;$("clock").textContent="Updated "+new Date().toLocaleTimeString();
+ const mx=Math.max(12,...A.map(a=>a.score));if(focus>=A.length)focus=-1;
+ $("areas").innerHTML=A.length?A.map((a,i)=>`<button type="button" class="area${i===focus?" on":""}" data-f="${i}"><div class="row"><span class="lvl" style="color:${LCOL[a.lvl]}">Area ${i+1}: ${a.lvl}</span><span>score ${a.score.toFixed(1)}</span></div>
+  <div class="bar"><b style="width:${(a.score/mx*100).toFixed(0)}%;background:${LCOL[a.lvl]}"></b></div>
+  <div class="row"><span>${a.n} verified${a.live?` (${a.live} live)`:""} · worst ${NAME[a.worst]}</span><span>📍 ${esc(nearest(a.lat,a.lon).t[0])}</span></div>
+  ${(a.lvl==="High"||a.lvl==="Severe")?`<div class="alertmsg"><b>AMARAN BANJIR (${a.lvl})</b>: ${a.n} laporan disahkan berhampiran ${esc(nearest(a.lat,a.lon).t[0])}, paras paling teruk ${MS[a.worst]}. Elakkan kawasan ini.<br><b>FLOOD ALERT</b>: avoid this area and follow official instructions.</div>`:""}</button>`).join(""):`<div class="empty">Not enough verified reports close together yet.</div>`;
+ const F=[...ALL].sort((a,b)=>b.t-a.t).slice(0,8);
+ $("feed").innerHTML=F.map(r=>`<li class="${fresh.has(r.id)?"fresh":""}"><i style="background:${COL[r.sev]}"></i><span><b>${NAME[r.sev]}</b> · ${esc(nearest(r.lat,r.lon).t[0])} · ${r.status.replace("_"," ")}<span class="tag">${r.src}</span></span><span class="ago">${ago(r.t)}</span></li>`).join("")||`<li>No reports yet.</li>`;
+ const Q=ALL.filter(r=>r.status==="needs_review").sort((a,b)=>b.t-a.t);
+ $("queue").innerHTML=Q.length?Q.map(r=>`<div class="item">${r.thumb?`<img src="${esc(r.thumb)}" alt="Report photo">`:`<div class="ph" style="background:${COL[r.sev]}">${r.src==="sample"?"sample<br>photo":"no<br>photo"}</div>`}
+  <div><div><b>${esc(r.id)}</b><span class="tag">${r.src}</span> ${NAME[r.sev]} · ${r.conf==null?"no AI score":Math.round(r.conf*100)+"%"} · urgency ${r.urg}</div>
+  <div class="msg">“${esc(r.text)}”</div><div class="why">📍 ${esc(placeName(r.lat,r.lon))}</div><div class="why">Why flagged: ${r.reasons.map(esc).join("; ")||"low confidence"}</div>
+  <div class="acts"><button class="v" data-a="verified" data-i="${esc(r.id)}">Verify</button><button class="x" data-a="rejected" data-i="${esc(r.id)}">Reject</button></div><div class="why" data-msg="${esc(r.id)}"></div></div></div>`).join(""):`<div class="empty">No reports waiting for review.</div>`;
+ $("chips").innerHTML=SEV.map(s=>`<button type="button" class="chip" data-s="${s}" aria-pressed="${show[s]}"><i style="background:${COL[s]}"></i>${NAME[s]}</button>`).join("")+`<button type="button" class="chip" data-s="needs_review" aria-pressed="${show.needs_review}"><i style="background:transparent;border:2px solid var(--ink)"></i>Waiting for review</button>`;
+ $("backV").textContent=back>=12?"Now":"-"+(12-back).toFixed(2).replace(/\.?0+$/,"")+" h";
+ $("viewNote").textContent=back>=12?"Showing now":"Replay mode";
+ $$presets();
+ draw();drawCharts()}
+function $$presets(){const r=+$("rain").value,p=$("pattern").value;for(const b of document.querySelectorAll("#presets button")){const [mm,pt]=PRESETS[b.dataset.p];b.setAttribute("aria-pressed",String(mm===r&&pt===p))}}
+
+function setState(s){dbState=s;const chip=$("liveChip"),st=$("liveState");
+ const m={api:["● Live server connected","Live: reports are checked by the BanjirAI model on the server and shared with everyone."],local:["Demo mode on this device","No live server is set, so reports stay in this browser and the photo AI is off. The text and reshare checks still run."],live:["● Live database connected","Live: saved reports appear for everyone viewing this site."],offline:["Offline demo (sign in to Claude for live data)","Live database not available in this view. Sign in to Claude to see and save live reports. Sample mode only."],error:["Live database error","Could not read live reports. Showing sample data."],connecting:["Connecting…","Connecting to the live database…"]}[s];
+ chip.textContent=m[0];st.textContent=m[1]}
+
+/* ---------- events ---------- */
+$("queue").addEventListener("click",async e=>{const b=e.target.closest("button[data-a]");if(!b)return;const id=b.dataset.i,status=b.dataset.a;
+ const msg=document.querySelector(`[data-msg="${CSS.escape(id)}"]`);
+ if(mode==="api"&&!id.startsWith("S")){b.disabled=true;const fd=new FormData();fd.append("status",status);
+  try{const r=await fetch(API+"/reports/"+encodeURIComponent(id.slice(1))+"/review",{method:"POST",body:fd,headers:{"X-Officer-Key":$("officerKey").value}});if(!r.ok)throw 0;await pollApi()}
+  catch(err){b.disabled=false;if(msg)msg.textContent="Review refused. Check the officer key."}return}
+ if(id.startsWith("S")||!db){localRev[id]={status};saveLocal();render();return}
+ b.disabled=true;
+ try{await db.doc("reviews/"+id).set({status,at:Date.now()});reviews[id]={status};render()}
+ catch(err){b.disabled=false;if(msg)msg.textContent="Only the page owner or Editors can review live reports."}});
+$("areas").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;const i=+b.dataset.f;focus=focus===i?-1:i;
+ if(dmap&&focus>=0){const a=clusters(all(),viewNow())[i];if(a)dmap.setView([a.lat,a.lon],15)}render()});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;show[b.dataset.s]=!show[b.dataset.s];render()});
+$("presets").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const[mm,pt]=PRESETS[b.dataset.p];$("rain").value=mm;$("pattern").value=pt;render()});
+["rain","pattern","lvl0","showSample"].forEach(i=>$(i).addEventListener("input",render));
+$("back").addEventListener("input",()=>{back=+$("back").value;stopPlay();render()});
+function stopPlay(){if(playing){clearInterval(playing);playing=null;$("play").textContent="▶ Replay last 12 h"}}
+$("play").addEventListener("click",()=>{if(playing){stopPlay();return}back=0;$("play").textContent="❚❚ Pause";
+ playing=setInterval(()=>{back=Math.min(12,back+0.25);$("back").value=back;render();if(back>=12)stopPlay()},matchMedia("(prefers-reduced-motion: reduce)").matches?400:150)});
+setInterval(()=>{if(!playing)render()},30000);
+
+const API=String(window.BANJIRAI_API||"").replace(/\/+$/,"");let mode="connecting";
+async function pollApi(){try{const r=await fetch(API+"/reports?since_hours=72");if(!r.ok)throw 0;const rows=await r.json();
+  live=rows.map(x=>{const o=norm("A"+x.id,{t:Date.parse(String(x.created_at||"").replace(" ","T"))||Date.now(),lat:x.lat,lon:x.lon,sev:x.severity,conf:x.confidence,urg:x.urgency,text:x.text,status:x.status,reasons:x.reasons});
+   if(o&&typeof x.image_url==="string"&&/^\/uploads\/[\w.-]+$/.test(x.image_url))o.thumb=API+x.image_url;return o}).filter(Boolean);
+  setState("api");render()}catch(e){setState("error")}}
+function loadLocal(){try{const v=JSON.parse(localStorage.getItem("banjirai_v1")||"{}");mine=(v.mine||[]).map(o=>norm(o.id,o)).filter(Boolean);Object.assign(localRev,v.rev||{})}catch(e){}}
+function saveLocal(){if(mode!=="local")return;try{localStorage.setItem("banjirai_v1",JSON.stringify({mine:mine.map(r=>({...r})),rev:localRev}))}catch(e){}}
+(async()=>{
+ const timer=setTimeout(()=>{if(dbState==="connecting")setState("offline")},10000);
+ try{db=window.claude&&window.claude.use?await window.claude.use("db"):null}catch(e){db=null}
+ if(!db){clearTimeout(timer);
+  if(window.claude&&window.claude.use){setState("offline");return}
+  if(API){mode="api";setState("api");$("okeyRow").classList.add("on");pollApi();setInterval(pollApi,15000);return}
+  mode="local";loadLocal();setState("local");render();return}
+ mode="claude";
+ try{
+  db.collection("reports").orderBy("t","desc").limit(300).onSnapshot(snap=>{clearTimeout(timer);live=snap.docs.map(d=>norm(d.id,d.data())).filter(Boolean);setState("live");render()},()=>{clearTimeout(timer);setState("error")});
+  db.collection("reviews").onSnapshot(snap=>{const r={};for(const d of snap.docs){const v=d.data();if(v&&(v.status==="verified"||v.status==="rejected"))r[d.id]={status:v.status}}reviews=r;render()},()=>{});
+ }catch(e){clearTimeout(timer);setState("error")}
+})();
+
+const chat=$("chat");
+function say(html,cls){const d=document.createElement("div");d.className="b "+cls;d.innerHTML=html;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+const PROMPT=`You are the photo checker of BanjirAI, a flood reporting system in Malaysia. Look at the attached photo sent by a resident.
+Rate the flood water level using visible reference objects (car tyres, doors, people, walls):
+- no_flood: no standing flood water
+- ankle: water below mid-tyre or ankle height
+- knee: water around top of tyre or knee height
+- waist: water at car door or bonnet level, or waist height
+- above_waist: water above car windows or chest height, or roofs above water
+Also say if the photo looks unreal for a flood report (screenshot, drawing, clearly AI-generated, or not a real scene).
+Return JSON only: {"severity":"no_flood|ankle|knee|waist|above_waist","confidence":number 0 to 1,"reference_objects":["..."],"suspect":true|false,"reason":"one short sentence"}`;
+let sampler;
+async function aiCheck(blob){
+ if(sampler===undefined){try{sampler=window.claude&&window.claude.use?await window.claude.use("sample"):null}catch(e){sampler=null}}
+ if(!sampler)return{err:mode==="local"?"Photo AI is off in demo mode (no server set)":"AI check needs a Claude sign-in"};
+ try{let v=sampler.json?await sampler.json(PROMPT,{images:[blob],modelTier:"default"}):null;
+  if(!v){const r=await sampler(PROMPT,{images:[blob],modelTier:"default"});v=JSON.parse((r.text.match(/\{[\s\S]*\}/)||["{}"])[0])}
+  if(!SEV.includes(v.severity))return{err:"AI answer could not be read"};
+  return{sev:v.severity,conf:Math.max(0,Math.min(1,+v.confidence||0)),suspect:!!v.suspect,why:String(v.reason||"").slice(0,200),refs:Array.isArray(v.reference_objects)?v.reference_objects.slice(0,4).map(String):[]}}
+ catch(e){return{err:e&&e.code==="rate_limited"?"AI is busy, try again in a minute":e&&e.code==="not_granted"?"AI permission not given":"AI check failed"}}}
+
+let busy=false;
+$("f").addEventListener("submit",async e=>{e.preventDefault();if(busy)return;
+ const t=$("msg").value.slice(0,300),a=analyse(t),la=+$("lat").value,lo=+$("lon").value,file=$("photo").files[0];
+ if(!file){say("Sila lampirkan gambar dahulu. / Please attach a photo first.","bot");return}
+ if(!$("lat").value||!(la>0.5&&la<7.6&&lo>99&&lo<120)){say("Sila pilih lokasi banjir: taip nama bandar atau tekan 📍 Map. / Please choose where the flood is: type your town or tap 📍 Map.","bot");return}
+ busy=true;const btn=e.submitter||document.querySelector(".send");btn.disabled=true;
+ const url=URL.createObjectURL(file);const img=new Image();img.src=url;const ok=await img.decode().then(()=>true).catch(()=>false);
+ if(!ok){say("Gambar tidak dapat dibaca. / Could not read that image.","bot");busy=false;btn.disabled=false;return}
+ say(`<img src="${url}" alt="Your photo">${esc(t)}\n📍 ${esc(placeName(la,lo))}`,"me");
+ const wait=say("Menyemak gambar dengan AI… / Checking your photo with AI…","bot");
+ const big=canvasOf(img,768),blob=await new Promise(r=>big.toBlob(r,"image/jpeg",0.85));
+ const thumb=canvasOf(img,200).toDataURL("image/jpeg",0.6);
+ const h=dhash(img);
+ if(mode==="api"){const fd=new FormData();fd.append("image",blob,"photo.jpg");fd.append("text",t);fd.append("lat",la.toFixed(5));fd.append("lon",lo.toFixed(5));fd.append("source","web");
+  try{const r=await fetch(API+"/report",{method:"POST",body:fd});if(!r.ok)throw 0;const x=await r.json();await pollApi();
+   const ST={verified:"DISAHKAN / VERIFIED",needs_review:"SEDANG DISEMAK / SENT FOR REVIEW",rejected:"TIDAK DITERIMA / NOT ACCEPTED"};const sv=SEV.includes(x.severity)?x.severity:"knee";
+   wait.innerHTML=esc(`Laporan A${x.report_id}: ${ST[x.status]||x.status}\nAnggaran paras air: ${MS[sv]} (${Math.round((+x.confidence||0)*100)}%)\nEstimated level: ${NAME[sv]} (model confidence ${Math.round((+x.confidence||0)*100)}%)${(x.reasons||[]).length?"\nNota / Notes: "+x.reasons.join("; "):""}\nDisimpan. / Saved and shown on the Live desk.${x.urgency==="high"?"\n⚠️ Jika nyawa dalam bahaya, hubungi 999 sekarang. / If life is at risk, call 999 now.":""}`)}
+  catch(err){wait.textContent="Pelayan tidak dapat dihubungi. Cuba lagi. / Could not reach the BanjirAI server. Please try again."}
+  busy=false;btn.disabled=false;return}
+ const ai=await aiCheck(blob);
+ const reasons=[];const pool=[...live,...mine].filter(r=>r.hash);
+ const dup=pool.map(x=>({id:x.id,d:ham(h,x.hash)})).filter(x=>x.d<=6).sort((p,q)=>p.d-q.d)[0];
+ if(dup)reasons.push(`Same photo as report ${dup.id} (hash distance ${dup.d})`);
+ let sev=a.depth||"knee",conf=null,status="needs_review";
+ if(ai.err)reasons.push(ai.err);
+ else{sev=ai.sev;conf=+ai.conf.toFixed(2);
+  if(ai.suspect)reasons.push("AI says photo may not be a real flood scene");
+  if(a.depth&&sev!=="no_flood"&&Math.abs(SEV.indexOf(a.depth)-SEV.indexOf(sev))>=2)reasons.push(`Text says ${NAME[a.depth].toLowerCase()} but photo looks ${NAME[sev].toLowerCase()}`);
+  if(sev==="no_flood"&&conf>=0.85&&!a.flood){status="rejected";reasons.push("No flood visible in photo")}
+  else if(!reasons.length&&conf>=0.7&&sev!=="no_flood")status="verified";
+  else if(conf<0.7)reasons.push(`Low confidence (${conf.toFixed(2)})`)}
+ const id="R"+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*1296).toString(36).toUpperCase();
+ const doc={t:Date.now(),lat:+la.toFixed(5),lon:+lo.toFixed(5),sev,conf,urg:a.urg,text:t,status,reasons,hash:h,thumb,why:ai.why||""};
+ let saved=false;
+ if(db){try{await db.doc("reports/"+id).set(doc);saved=true}catch(err){saved=false}}
+ if(!saved){mine.push(norm(id,doc));saveLocal()}
+ render();
+ const ST={verified:"DISAHKAN / VERIFIED",needs_review:"SEDANG DISEMAK / SENT FOR REVIEW",rejected:"TIDAK DITERIMA / NOT ACCEPTED"};
+ wait.innerHTML=esc(`Laporan ${id}: ${ST[status]}
+${conf==null?"Tiada skor AI. / No AI score.":`Anggaran paras air: ${MS[sev]} (${Math.round(conf*100)}%)\nEstimated level: ${NAME[sev]} (AI confidence ${Math.round(conf*100)}%)`}${ai.why?"\nAI: "+ai.why:""}${reasons.length?"\nNota / Notes: "+reasons.join("; "):""}
+${saved?"Disimpan dan dipaparkan di Live desk. / Saved and shown on the Live desk.":mode==="local"?"Disimpan dalam pelayar ini sahaja (mod demo). / Saved in this browser only (demo mode).":"Tidak disimpan ke pangkalan data (perlu akses Contributor). Hanya kelihatan pada skrin anda. / Not saved to the live database (needs Contributor access). Shown on your screen only."}${a.urg==="high"?"\n⚠️ Jika nyawa dalam bahaya, hubungi 999 sekarang. / If life is at risk, call 999 now.":""}`);
+ busy=false;btn.disabled=false});
+render();
+}
+</script>
+</body>
+</html>
