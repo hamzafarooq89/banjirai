@@ -28,9 +28,9 @@ PHOTOS = {
     "flood-road.jpg": [COMMONS.format(urllib.parse.quote("FEMA - 34582 - Flooded road in rural Missouri.jpg"))],
     "rescue-team.jpg": [COMMONS.format(urllib.parse.quote(
         "FEMA - 14561 - Photograph by Jocelyn Augustino taken on 08-31-2005 in Louisiana.jpg"))],
-    "search-rescue.jpg": [COMMONS.format(urllib.parse.quote("FEMA - 40395 - Search and Rescue volunteers in Minnesota.jpg"))],
-    "airboat-rescue.jpg": [COMMONS.format(urllib.parse.quote(
-        "FEMA - 17226 - Photograph by Jocelyn Augustino taken on 08-30-2005 in Louisiana.jpg"))],
+    "flooded-homes.jpg": [COMMONS.format(urllib.parse.quote(
+        "FEMA - 17701 - Photograph by Jocelyn Augustino taken on 09-04-2005 in Louisiana.jpg"))],
+    "roof-rescue.jpg": [COMMONS.format(urllib.parse.quote("Katrina-14512.jpg"))],
     "kelantan-river.jpg": [NASA.format("iss073e0818426", "orig"), NASA.format("iss073e0818426", "large")],
     "typhoon.jpg": [NASA.format("iss073e0764640", "orig"), NASA.format("iss073e0764640", "large")],
     "kuala-lumpur.jpg": [NASA.format("iss073e0763824", "orig"), NASA.format("iss073e0763824", "large")],

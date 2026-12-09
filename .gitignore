@@ -5,3 +5,4 @@ data/uploads/
 models/*.pt
 models/*.joblib
 .venv/
+docs/img/
