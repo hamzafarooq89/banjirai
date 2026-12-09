@@ -4,7 +4,7 @@ AI-verified citizen flood reporting and flood risk prediction for Malaysia.
 
 **Live website:** https://hamzafarooq89.github.io/banjirai/
 
-The website has a street map (OpenStreetMap), a resident reporting flow, a live responder desk, and 48-hour forecast charts. Without a server it runs in demo mode: reports stay in the visitor's browser and the photo AI is off. Connect it to the BanjirAI server (section 12) for shared live reports checked by the FloodNet model.
+The website has separate pages for Home, Live map, Forecast, Report a flood, Officer review, and About (problem, how it works, SDGs, roadmap). The live map offers street, light, dark and satellite base maps, clustered pins, a heatmap, risk zones and a 12-hour replay. Without a server it runs in demo mode: reports stay in the visitor's browser and the photo AI is off. Connect it to the BanjirAI server (section 12) for shared live reports checked by the FloodNet model.
 
 **Main SDG:** SDG 11, Target 11.5 (reduce deaths and economic losses from disasters).
 **Supporting SDGs:** SDG 13.1 (climate resilience), SDG 9.c (ICT access).
@@ -163,7 +163,7 @@ python scripts/seed_demo.py --clear
 
 ## 12. Put it online
 
-**Website (GitHub Pages).** The live site is served from the `gh-pages` branch (one file, `index.html`). `docs/index.html` on `main` is the same file. After you edit the site, copy it to the `gh-pages` branch and push. The site updates at https://hamzafarooq89.github.io/banjirai/ in about a minute.
+**Website (GitHub Pages).** The website source is `docs/index.html`. Every push to `main` that changes `docs/` runs the "Deploy website" GitHub Action (`.github/workflows/pages.yml`), which publishes `docs/` to the `gh-pages` branch. The live site at https://hamzafarooq89.github.io/banjirai/ updates about a minute later. You can also run the action by hand from the Actions tab.
 
 **Server (for live shared reports and the FloodNet model).** One free option is a Hugging Face Space with the Docker SDK:
 
@@ -172,7 +172,7 @@ python scripts/seed_demo.py --clear
 3. In the Space settings add two secrets:
    - `BANJIRAI_ALLOWED_ORIGINS` = `https://hamzafarooq89.github.io`
    - `BANJIRAI_OFFICER_KEY` = a long random password for officers
-4. In `index.html` (on `gh-pages`, and in `docs/` on `main`), find `window.BANJIRAI_API`, set it to the Space URL (for example `https://hamzafarooq89-banjirai.hf.space`), commit and push.
+4. In `docs/index.html`, find `window.BANJIRAI_API`, set it to the Space URL (for example `https://hamzafarooq89-banjirai.hf.space`), commit and push.
 
 The website then shows "Live server connected". Reports go to the server, FloodNet checks each photo, and officers verify or reject reports with the officer key.
 

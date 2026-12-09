@@ -40,17 +40,27 @@ nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,
 nav .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10px max(5vw,16px)}
 .logo{font:700 22px Outfit,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:8px}
 .logo svg{width:26px;height:26px}
-.links{display:flex;gap:4px 18px;flex-wrap:wrap}
-.links a{color:var(--mute);text-decoration:none;font-size:15px;padding:6px 0;border-bottom:2px solid transparent}.links a:hover{color:var(--ink)}
-.links a[aria-current=page]{color:var(--ink);font-weight:600;border-bottom-color:#0b3d5c}
+.links{display:flex;gap:4px 6px;flex-wrap:wrap;align-items:center}
+.links a,.more summary{color:var(--mute);text-decoration:none;font-size:15px;padding:8px 10px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px}.links a:hover,.more summary:hover{color:var(--ink);background:var(--panel)}
+.links a[aria-current=page]{color:var(--ink);font-weight:600;background:color-mix(in srgb,#0b3d5c 9%,transparent)}
+.more{position:relative}.more summary{list-style:none}.more summary::-webkit-details-marker{display:none}.more summary::after{content:"▾";font-size:11px}
+.more.cur summary{color:var(--ink);font-weight:600}
+.dd{position:absolute;right:0;top:calc(100% + 6px);min-width:200px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(8,19,28,.16);padding:6px;display:grid;z-index:20}
+.dd a{display:flex;border-radius:8px}
+.links a.cta{background:var(--alert);color:#fff;font-weight:600;padding:8px 14px;margin-left:6px}.links a.cta:hover{background:#b51f2e;color:#fff}.links a.cta[aria-current=page]{background:#b51f2e}
+.menu{display:none;min-height:40px}
+@media(max-width:980px){.menu{display:inline-flex}.links{display:none;width:100%;flex-direction:column;align-items:stretch;padding:8px 0 4px}.links.open{display:flex}
+ .links a,.more summary{width:100%}.more{width:100%}.dd{position:static;box-shadow:none;border:0;padding:0 0 0 12px;min-width:0}.links a.cta{margin:6px 0 0;justify-content:center}.navlive{padding:6px 10px}}
 .nb{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--alert);color:#fff;font-size:12px;text-align:center}.nb:empty{display:none}
-.navlive{font-size:13px;color:var(--mute);white-space:nowrap}
+.navlive{font-size:13px;color:var(--mute);white-space:nowrap;padding:4px 10px;border:1px solid var(--line);border-radius:20px;margin-left:6px}.navlive.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
 .page{display:none}.page.on{display:block;animation:pin .35s ease-out}@keyframes pin{from{opacity:0;transform:translateY(8px)}}
-@media(max-width:600px){.links{width:100%;overflow-x:auto;flex-wrap:nowrap}.links a{flex:none}}
 </style>
 <nav><div class="wrap">
   <a class="logo" href="#home"><svg viewBox="0 0 26 26"><rect x="11" y="2" width="4" height="22" rx="1" fill="#0b3d5c"/><rect x="11" y="6" width="4" height="3" fill="#d62839"/><rect x="11" y="11" width="4" height="3" fill="#f08a24"/><rect x="11" y="16" width="4" height="3" fill="#2a86c9"/><path d="M1 20q3-3 6 0t6 0 6 0 6 0v6H1z" fill="#4fb3e8"/></svg>BanjirAI</a>
-  <div class="links" id="navLinks"><a href="#home">Home</a><a href="#desk">Live map</a><a href="#forecast">Forecast</a><a href="#report">Report a flood</a><a href="#review">Review <span class="nb" id="navRev"></span></a><a href="#problem">Problem</a><a href="#how">How it works</a><a href="#sdg">SDGs</a><a href="#build">Build</a></div><span class="navlive" id="navLive">…</span>
+  <button type="button" class="menu" id="menuBtn" aria-expanded="false" aria-controls="navLinks">☰ Menu</button>
+  <div class="links" id="navLinks"><a href="#home">Home</a><a href="#desk">Live map</a><a href="#forecast">Forecast</a><a href="#review">Review <span class="nb" id="navRev"></span></a>
+    <details class="more" id="moreNav"><summary>About</summary><div class="dd"><a href="#problem">The problem</a><a href="#how">How it works</a><a href="#sdg">SDGs</a><a href="#build">Roadmap</a></div></details>
+    <span class="navlive" id="navLive">…</span><a href="#report" class="cta">Report a flood</a></div>
 </div></nav>
 
 <style>
@@ -130,6 +140,7 @@ nav .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10
 
 <style>
 .deskTop{background:var(--band);color:#fff}
+#desk .deskTop{padding-block:18px 16px}#desk .dtop h2{font-size:clamp(22px,2.4vw,30px);margin:0}#desk .kpis{margin-top:12px;gap:10px}#desk .kpi .num{font-size:clamp(22px,2.4vw,30px)}#desk .kpi span{font-size:13px}#desk .deskTop .note{margin-top:8px}
 .dtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px}.dtop h2{margin-right:auto}
 .clock{font-size:14px;color:#cfe4f1;font-variant-numeric:tabular-nums}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:18px}
@@ -185,18 +196,22 @@ nav .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10
 .stats div{font-size:13px;color:var(--mute)}.stats b{display:block;font:600 22px Outfit,sans-serif;color:var(--ink);white-space:nowrap}
 </style>
 <style>
-.mapwrap{position:relative;height:clamp(460px,74vh,820px);border-block:1px solid var(--line);isolation:isolate}
+.deskgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;border-block:1px solid var(--line)}
+.side{border-left:1px solid var(--line);background:var(--bg);height:clamp(520px,calc(100vh - 150px),900px);overflow-y:auto;padding:18px}
+.side h3{font-size:19px;margin:0 0 4px}.side .areas{margin-bottom:22px}
+@media(max-width:980px){.deskgrid{grid-template-columns:minmax(0,1fr)}.side{height:auto;border-left:0;border-top:1px solid var(--line)}}
+.mapwrap{position:relative;height:clamp(520px,calc(100vh - 150px),900px);isolation:isolate}
 .mapwrap .fig{position:absolute;inset:0;height:auto;border:0;border-radius:0}
 .mapwrap.full{position:fixed;inset:0;height:auto;z-index:60;border:0}
 .ov{position:absolute;z-index:500;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}.ov>*{pointer-events:auto}
-.ov-tl{top:12px;left:56px;right:300px}.ov-tr{top:12px;right:12px;flex-direction:column;align-items:flex-end}
-.ov-bl{left:12px;bottom:96px}.ov-b{left:12px;right:12px;bottom:12px}
+.ov-tl{top:12px;left:56px;right:330px}.ov-tr{top:12px;right:12px;flex-direction:column;align-items:flex-end}
+.ov-bl{left:12px;bottom:84px}.ov-b{left:12px;right:12px;bottom:12px}
 .glass{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(8,19,28,.18)}
 .ov .chips{margin:0;padding:6px;border-radius:24px}
 .seg{display:flex;padding:4px;gap:2px}.seg button{min-height:36px;border:0;border-radius:10px;background:transparent;font-size:13px;padding:0 10px}
 .seg button[aria-pressed=true]{background:var(--band);color:#fff}
 .mbtns{display:flex;gap:6px}.mbtns button{min-height:38px;font-size:13px;border-radius:10px}
-.legend{padding:10px 12px;font-size:12px;display:grid;gap:5px}.legend b{font-size:12px}
+.legend{padding:8px 12px;font-size:12px;display:grid;grid-template-columns:auto auto;gap:4px 14px}.legend b{grid-column:1/-1}.legend b{font-size:12px}
 .legend span{display:flex;align-items:center;gap:8px}.legend i{width:12px;height:12px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:inline-block}
 .timeline{align-items:center;gap:10px;padding:8px 12px;flex-wrap:nowrap}
 .timeline .play{min-width:44px;border-radius:50%;padding:0;justify-content:center;background:var(--band);color:#fff;border-color:var(--band)}
@@ -234,7 +249,7 @@ nav .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10
     </div>
     <p class="note"><span id="liveChip">Connecting…</span> · <label><input type="checkbox" id="showSample" checked> Show sample reports</label> (sample reports around Kota Bharu are made up for the demo; live reports come from people using this site). Updates every 30 s and on every new report.</p>
   </div></div>
-  <div class="mapwrap" id="mapwrap">
+  <div class="deskgrid"><div class="mapwrap" id="mapwrap">
     <div class="fig" id="fig"><svg id="plot" role="img" aria-label="Flood reports plotted by location"></svg><div id="dmap" aria-label="Map of flood reports"></div></div>
     <div class="ov ov-tl"><div class="chips glass" id="chips" role="group" aria-label="Filter reports"></div></div>
     <div class="ov ov-tr">
@@ -249,15 +264,9 @@ nav .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10
       <b id="backV">Now</b></div></div>
     <div class="card-pop glass" id="detail" hidden aria-live="polite"></div>
   </div>
-  <div class="band"><div class="wrap">
-    <p class="note" id="mapNote" style="margin-top:0">Pins show the water level (1 ankle to 4 above waist). Switch Street, Light, Dark or Satellite at the top right, turn on Heat or Clusters, and press ▶ to replay the last 12 hours. Map data © OpenStreetMap contributors, © CARTO; imagery © Esri.</p><p class="note" id="viewNote" hidden></p>
-    <div class="below">
-      <div><h3 style="font-size:22px">Risk areas</h3>
+  <aside class="side" aria-label="Risk areas and live feed"><p class="note" id="viewNote" style="margin:0 0 12px;font-weight:600">Showing now</p><div><h3>Risk areas</h3>
         <p class="note">Score = level weight × AI confidence × time decay (half-life 6 h), summed over verified reports within 0.5 km, × rain factor. Click an area to fly to it.</p>
-        <div class="areas" id="areas"></div></div>
-      <div><h3 style="font-size:22px">Live feed</h3><p class="note">Newest reports first. Click one to see it on the map.</p><ol class="feed" id="feed"></ol></div>
-    </div>
-  </div></div>
+        <div class="areas" id="areas"></div></div><div><h3>Live feed</h3><p class="note">Newest reports first. Click one to see it on the map.</p><ol class="feed" id="feed"></ol></div><p class="note" id="mapNote" style="margin:18px 0 0">Pins show the water level (1 ankle to 4 above waist). Switch Street, Light, Dark or Satellite at the top right, turn on Heat or Clusters, and press ▶ to replay the last 12 hours. Map data © OpenStreetMap contributors, © CARTO; imagery © Esri.</p></aside></div>
 </section>
 
 <section class="page" data-page="forecast" id="forecast">
@@ -266,7 +275,7 @@ nav .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10
     <p class="lede">Pick a rain scenario or set your own. The river and risk forecasts rerun at once and again whenever a new report arrives.</p>
     <div class="scen">
       <div class="presets" id="presets"><button type="button" data-p="dry">Dry spell</button><button type="button" data-p="normal">Normal monsoon</button><button type="button" data-p="heavy">Heavy monsoon</button><button type="button" data-p="extreme">Extreme</button></div>
-      <label for="rain">Rain next 24 h: <b id="rainV">60</b> mm<input type="range" id="rain" min="0" max="300" step="5" value="60"></label>
+      <label for="rain"><span style="white-space:nowrap">Rain next 24 h: <b id="rainV">60</b> mm</span><input type="range" id="rain" min="0" max="300" step="5" value="60"></label>
       <label for="pattern">Rain pattern<select id="pattern"><option value="steady">Steady all day</option><option value="storm">Evening storm</option><option value="surge">Monsoon surge (worse on day 2)</option></select></label>
       <label for="lvl0">River level now (m)<input type="number" id="lvl0" min="1" max="8" step="0.1" value="3.4"></label>
     </div>
@@ -332,7 +341,7 @@ nav .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10
     <h2>Report a flood in under a minute</h2>
     <p class="lede">Residents use the app they already have. In the full system this is a Telegram bot. Try it on the phone.</p>
     <ol class="steps"><li>Attach a photo of the flood near you.</li><li>Write a short message in Malay or English, for example "air paras lutut".</li><li>Type your town or tap 📍 Map and drop a pin where the flood is. No coordinates needed.</li><li>Press Send.</li><li>The bot replies with the status and, if lives are at risk, reminds you to call 999.</li></ol>
-    <p class="note">Live system: Claude's vision model rates the water level in your photo, and the message check and reshared-photo check run in your browser. Saved reports appear on the live desk for everyone with the link, so do not include names, phone numbers or faces. Saving needs a Claude sign-in with Contributor access; with view access you can still run the AI check.</p>
+    <p class="note" id="claudeNote" hidden>Live system: Claude's vision model rates the water level in your photo, and the message check and reshared-photo check run in your browser. Saved reports appear on the live desk for everyone with the link, so do not include names, phone numbers or faces. Saving needs a Claude sign-in with Contributor access; with view access you can still run the AI check.</p>
     <p class="note" id="liveState" aria-live="polite">Connecting to the live database…</p>
   </div>
   <div class="phone" role="group" aria-label="BanjirAI bot chat">
@@ -401,7 +410,11 @@ Kecemasan / Emergency: 999</div></div>
 <style>
 .bg{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px}
 .bg div{border:1px solid var(--line);border-radius:12px;padding:16px}.bg b{display:block;margin-bottom:4px}.bg span{font-size:15px;color:var(--mute)}
-footer{background:#0b3d5c;color:#cfe4f1}footer a{color:#fff}
+footer{background:#082f47;color:#cfe4f1;padding-block:44px 28px!important}footer a{color:#fff;text-decoration:none}footer a:hover{text-decoration:underline}
+.fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px}@media(max-width:860px){.fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.fgrid h4{font:600 15px Outfit,sans-serif;color:#fff;margin:0 0 10px}.fgrid p,.fgrid li{font-size:14px;margin:0 0 8px;color:#cfe4f1}.fgrid ul{list-style:none;margin:0;padding:0}
+.fbrand{font:700 22px Outfit,sans-serif;color:#fff;margin-bottom:8px}.fsos{font:600 28px Outfit,sans-serif;color:#fff}
+.fbase{border-top:1px solid rgba(255,255,255,.15);margin-top:28px;padding-top:16px;font-size:13px;color:#a9c8db;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 </style>
 <section class="band page" data-page="build" id="build"><div class="wrap">
   <h2>What is built, and what comes next</h2>
@@ -416,12 +429,20 @@ footer{background:#0b3d5c;color:#cfe4f1}footer a{color:#fff}
 <div class="modal" id="mapModal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="mbox">
     <div class="mhead"><h3 id="mTitle">Tap where the flood is</h3><p class="note" style="margin:4px 0 0">Zoom in with two fingers or the + button. Tap the map to drop the pin. Town names help you find your place.</p></div>
-    <div class="msearch"><input type="text" id="mTown" list="townList" placeholder="Jump to a town, e.g. Kuala Krai" aria-label="Jump to town"><button type="button" id="mGo">Go</button></div>
+    <div class="msearch"><input type="text" id="mTown" list="townList" placeholder="Jump to a town, e.g. Kuala Krai" aria-label="Jump to town"><button type="button" id="mGo">Go</button><button type="button" id="mLoc">📍 Use my location</button></div>
     <div id="pickMap"></div>
     <div class="mfoot"><span id="mPlace">No pin yet.</span><button type="button" id="mCancel">Cancel</button><button type="button" class="ok" id="mOk" disabled>Use this place</button></div>
   </div>
 </div>
-<footer class="band"><div class="wrap note" style="color:#cfe4f1">BanjirAI prototype for flood disaster risk reduction in Malaysia. Users: residents, responders (NADMA, APM, BOMBA) and volunteers. Supports SDG 11.5, 13.1 and 9.c. Reports and reviews are saved live. Officer reviews need Editor access. Emergency in Malaysia: 999.</div></footer>
+<footer class="band"><div class="wrap">
+  <div class="fgrid">
+    <div><div class="fbrand">BanjirAI</div><p>AI-verified citizen flood reports and flood risk forecasts for Malaysia. Built to support SDG 11.5: fewer deaths and losses from disasters.</p></div>
+    <div><h4>Use it</h4><ul><li><a href="#report">Report a flood</a></li><li><a href="#desk">Live map</a></li><li><a href="#forecast">Forecast</a></li><li><a href="#review">Officer review</a></li></ul></div>
+    <div><h4>About</h4><ul><li><a href="#problem">The problem</a></li><li><a href="#how">How it works</a></li><li><a href="#sdg">SDGs</a></li><li><a href="#build">Roadmap</a></li><li><a href="https://github.com/hamzafarooq89/banjirai">Source code on GitHub</a></li></ul></div>
+    <div><h4>Emergency</h4><div class="fsos">999</div><p>If life is at risk, call 999 first. BanjirAI does not replace official warnings from NADMA, JPS or MetMalaysia.</p></div>
+  </div>
+  <div class="fbase"><span>BanjirAI prototype · SDG 11.5, 13.1, 9.c</span><span>Map data © OpenStreetMap contributors · © CARTO · Esri</span></div>
+</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
@@ -538,7 +559,13 @@ $("mOk").addEventListener("click",()=>{if(pend){setPlace(pend.la,pend.lo,pend.la
 $("mapModal").addEventListener("click",e=>{if(e.target.id==="mapModal")closeMap()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("mapModal").classList.contains("open"))closeMap()});
 const goTown=()=>{const v=$("mTown").value.trim().toLowerCase();const t=TOWNS.find(t=>townLabel(t).toLowerCase()===v||t[0].toLowerCase()===v);if(t&&lmap){lmap.setView([t[2],t[3]],15);choose(t[2],t[3],townLabel(t))}};
-$("mGo").addEventListener("click",goTown);$("mTown").addEventListener("change",goTown);
+$("mGo").addEventListener("click",goTown);
+$("claudeNote").hidden=!(window.claude&&window.claude.use);
+$("mLoc").addEventListener("click",()=>{const done=m=>{$("mPlace").textContent=m};
+ if(!navigator.geolocation){done("Location is not available here. Tap the map instead.");return}
+ done("Finding your location…");
+ try{navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,lo=p.coords.longitude;if(lmap)lmap.setView([la,lo],17);choose(la,lo)},
+  ()=>done("Could not get your location. Allow location access, or tap the map instead."),{enableHighAccuracy:true,timeout:10000})}catch(e){done("Location is not available here. Tap the map instead.")}});$("mTown").addEventListener("change",goTown);
 
 /* ---------- rain scenario and forecasts ---------- */
 const PRESETS={dry:[5,"steady"],normal:[60,"steady"],heavy:[130,"surge"],extreme:[260,"surge"]};
@@ -681,7 +708,7 @@ function drawCharts(){
  const bins=[];for(let i=11;i>=0;i--){const t1=now-i*3600e3,t0=t1-3600e3;const inb=ALL.filter(r=>r.status!=="rejected"&&r.t>t0&&r.t<=t1);bins.push(SEV.slice(1).map(s=>[inb.filter(r=>r.sev===s).length,COL[s]]))}
  const tot=bins.map(b=>b.reduce((a,[v])=>a+v,0)),busiest=tot.indexOf(Math.max(...tot));
  $("hiTitle").textContent=Math.max(...tot)?`Busiest hour: ${tot[busiest]} reports, ${11-busiest===0?"this hour":(11-busiest)+" h ago"}`:"No reports in the last 12 h";
- chart($("cHist"),{n:12,ymax:Math.max(4,Math.max(...tot)+1),yfmt:v=>Math.round(v),xfmt:i=>i===11?"now":"-"+(11-i)+"h",stack:bins});
+ chart($("cHist"),{n:12,ymax:Math.max(5,Math.ceil((Math.max(...tot)+1)/5)*5),yfmt:v=>Math.round(v),xfmt:i=>i===11?"now":"-"+(11-i)+"h",stack:bins});
 }
 const roCharts=new ResizeObserver(()=>drawCharts());["fRiver","fRisk","fHist"].forEach(i=>roCharts.observe($(i)));
 
@@ -716,7 +743,7 @@ function renderHome(ALL,A,hi,nrev){const now=Date.now(),rec=ALL.filter(r=>now-r.
  $("homeK").innerHTML=[["#desk",rec,"reports, last 12 h"],["#desk",ALL.filter(r=>r.status==="verified").length,"verified"],["#review",nrev,"waiting for review"],["#desk",hi.length,"High or Severe areas",hi.length>0],["#forecast",$("kPeak").textContent,"river peak, next 48 h",(lastFc&&lastFc.peak>=5)]]
   .map(([h,v,t,hot])=>`<a href="${h}" class="${hot?"hot":""}"><div class="num">${esc(v)}</div><span>${t}</span></a>`).join("");
  $("homeFeed").innerHTML=feedItems([...ALL].sort((a,b)=>b.t-a.t).slice(0,5));
- $("navRev").textContent=nrev||"";$("navLive").textContent=dbState==="live"||dbState==="api"?"● Live":dbState==="local"?"Demo":dbState==="connecting"?"…":"Offline"}
+ $("navRev").textContent=nrev||"";$("navLive").classList.toggle("ok",dbState==="live"||dbState==="api");$("navLive").textContent=dbState==="live"||dbState==="api"?"● Live":dbState==="local"?"Demo":dbState==="connecting"?"…":"Offline"}
 const feedItems=F=>F.map(r=>`<li class="${fresh.has(r.id)?"fresh":""}" data-id="${esc(r.id)}" tabindex="0" style="cursor:pointer"><i style="background:${COL[r.sev]}"></i><span><b>${NAME[r.sev]}</b> · ${esc(nearest(r.lat,r.lon).t[0])} · ${r.status.replace("_"," ")}<span class="tag">${r.src}</span></span><span class="ago">${ago(r.t)}</span></li>`).join("")||`<li>No reports yet.</li>`;
 function openOnMap(e){const li=e.target.closest("li[data-id]");if(!li)return;const r=all().find(x=>x.id===li.dataset.id);if(!r)return;pendingFocus=r;if(back<12){back=12;$("back").value=12}
  if(location.hash!=="#desk")location.hash="#desk";else draw()}
@@ -726,9 +753,12 @@ const TITLES={home:"BanjirAI",desk:"Live map · BanjirAI",forecast:"Forecast · 
 function route(){let h=location.hash.slice(1);if(!PAGES.includes(h))h="home";const changed=h!==currentPage;currentPage=h;
  for(const p of document.querySelectorAll(".page"))p.classList.toggle("on",p.dataset.page===h);
  for(const a of document.querySelectorAll("#navLinks a"))a.getAttribute("href")==="#"+h?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
+ $("moreNav").classList.toggle("cur",["problem","how","sdg","build"].includes(h));$("moreNav").open=false;$("navLinks").classList.remove("open");$("menuBtn").setAttribute("aria-expanded","false");
  document.title=TITLES[h];if(changed)window.scrollTo(0,0);if(h!=="desk"&&$("mapwrap").classList.contains("full"))$("fullBtn").click();
  requestAnimationFrame(()=>render())}
 addEventListener("hashchange",route);
+$("menuBtn").addEventListener("click",()=>{const o=$("navLinks").classList.toggle("open");$("menuBtn").setAttribute("aria-expanded",String(o))});
+document.addEventListener("click",e=>{const m=$("moreNav");if(m.open&&!m.contains(e.target))m.open=false});
 function $$presets(){const r=+$("rain").value,p=$("pattern").value;for(const b of document.querySelectorAll("#presets button")){const [mm,pt]=PRESETS[b.dataset.p];b.setAttribute("aria-pressed",String(mm===r&&pt===p))}}
 
 function setState(s){dbState=s;const chip=$("liveChip"),st=$("liveState");
