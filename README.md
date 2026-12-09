@@ -163,7 +163,7 @@ python scripts/seed_demo.py --clear
 
 ## 12. Put it online
 
-**Website (GitHub Pages).** The site is `docs/index.html`. In the repository go to Settings, then Pages, set Source to "Deploy from a branch", branch `main`, folder `/docs`, and save. It appears at https://hamzafarooq89.github.io/banjirai/ after about a minute.
+**Website (GitHub Pages).** The live site is served from the `gh-pages` branch (one file, `index.html`). `docs/index.html` on `main` is the same file. After you edit the site, copy it to the `gh-pages` branch and push. The site updates at https://hamzafarooq89.github.io/banjirai/ in about a minute.
 
 **Server (for live shared reports and the FloodNet model).** One free option is a Hugging Face Space with the Docker SDK:
 
@@ -172,7 +172,7 @@ python scripts/seed_demo.py --clear
 3. In the Space settings add two secrets:
    - `BANJIRAI_ALLOWED_ORIGINS` = `https://hamzafarooq89.github.io`
    - `BANJIRAI_OFFICER_KEY` = a long random password for officers
-4. Open `docs/index.html`, find `window.BANJIRAI_API`, set it to the Space URL (for example `https://hamzafarooq89-banjirai.hf.space`), commit and push.
+4. In `index.html` (on `gh-pages`, and in `docs/` on `main`), find `window.BANJIRAI_API`, set it to the Space URL (for example `https://hamzafarooq89-banjirai.hf.space`), commit and push.
 
 The website then shows "Live server connected". Reports go to the server, FloodNet checks each photo, and officers verify or reject reports with the officer key.
 
