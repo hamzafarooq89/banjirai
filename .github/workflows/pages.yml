@@ -1,11 +1,11 @@
 name: Deploy website
 
-# Every push to main that changes the website publishes docs/ to the gh-pages branch,
-# which GitHub Pages serves at https://hamzafarooq89.github.io/banjirai/
+# Every push to main that changes the website publishes docs/ (plus its background photos)
+# to the gh-pages branch, which GitHub Pages serves at https://hamzafarooq89.github.io/banjirai/
 on:
   push:
     branches: [main]
-    paths: ["docs/**", ".github/workflows/pages.yml"]
+    paths: ["docs/**", "scripts/fetch_site_images.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -20,6 +20,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Cache background photos
+        uses: actions/cache@v4
+        with:
+          path: docs/img
+          key: site-images-${{ hashFiles('scripts/fetch_site_images.py') }}
+
+      - name: Download public-domain background photos
+        run: |
+          pip install --quiet pillow
+          python scripts/fetch_site_images.py
+
       - name: Publish docs/ to gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:

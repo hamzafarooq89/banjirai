@@ -179,3 +179,13 @@ The website then shows "Live server connected". Reports go to the server, FloodN
 Notes:
 - SQLite and uploaded photos on a free Space are lost when it restarts. For a pilot, move to PostgreSQL and object storage.
 - The map uses the public OpenStreetMap tile server, which is fine for a demo with attribution. For heavy public use, switch to a tile provider or your own tiles.
+
+## Photos
+
+The website's background photos are in the public domain: FEMA photos (works of the U.S. federal government, via Wikimedia Commons) and NASA photos taken from the International Space Station. The deploy workflow downloads them with `scripts/fetch_site_images.py`. Credits are listed on the website's Roadmap page.
+
+## Author
+
+© 2026 Hamza Farooq, School of Smart Computing and Artificial Intelligence, Sunway University, No. 5, Jalan Universiti, Bandar Sunway, 47500 Selangor Darul Ehsan, Malaysia.
+
+The source code is released under the Apache License 2.0 (see `LICENSE`).
