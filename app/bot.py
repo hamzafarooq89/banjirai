@@ -1,4 +1,4 @@
-"""Telegram bot for residents (Malay + English).
+"""Telegram bot for residents.
 
 Setup:
   1. Talk to @BotFather on Telegram, create a bot, copy the token.
@@ -19,17 +19,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app import service  # noqa: E402
 from banjirai import config  # noqa: E402
 
-SEV_MS = {"no_flood": "tiada banjir", "ankle": "paras buku lali", "knee": "paras lutut",
-          "waist": "paras pinggang", "above_waist": "melebihi pinggang"}
-STATUS_MS = {"verified": "DISAHKAN", "needs_review": "SEDANG DISEMAK", "rejected": "TIDAK DITERIMA"}
+SEV_TXT = {"no_flood": "no flood", "ankle": "ankle deep", "knee": "knee deep",
+           "waist": "waist deep", "above_waist": "above waist"}
+STATUS_TXT = {"verified": "VERIFIED", "needs_review": "SENT FOR REVIEW", "rejected": "NOT ACCEPTED"}
 
 
 async def start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
-        "Selamat datang ke BanjirAI.\nHantar GAMBAR banjir di tempat anda (boleh tulis keterangan), "
-        "kemudian kongsi LOKASI.\n\nWelcome to BanjirAI. Send a PHOTO of the flood near you "
+        "Welcome to BanjirAI. Send a PHOTO of the flood near you "
         "(add a caption if you like), then share your LOCATION.\n\n"
-        "Kecemasan / Emergency: 999")
+        "Emergency: 999")
 
 
 async def photo(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
@@ -38,27 +37,25 @@ async def photo(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     await f.download_to_memory(buf)
     ctx.user_data["photo"] = buf.getvalue()
     ctx.user_data["text"] = update.message.caption or ""
-    kb = ReplyKeyboardMarkup([[KeyboardButton("📍 Kongsi lokasi / Share location", request_location=True)]],
+    kb = ReplyKeyboardMarkup([[KeyboardButton("📍 Share location", request_location=True)]],
                              one_time_keyboard=True, resize_keyboard=True)
-    await update.message.reply_text("Terima kasih. Sila kongsi lokasi anda. / Please share your location.",
+    await update.message.reply_text("Thank you. Please share your location.",
                                     reply_markup=kb)
 
 
 async def location(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if "photo" not in ctx.user_data:
-        await update.message.reply_text("Sila hantar gambar dahulu. / Please send a photo first.")
+        await update.message.reply_text("Please send a photo first.")
         return
     loc = update.message.location
     img = Image.open(io.BytesIO(ctx.user_data.pop("photo")))
     res = service.submit_report(img, ctx.user_data.pop("text", ""), loc.latitude, loc.longitude, "telegram")
-    msg = (f"Laporan #{res['report_id']}: {STATUS_MS[res['status']]}\n"
-           f"Anggaran paras air: {SEV_MS[res['severity']]} (keyakinan {res['confidence']:.0%})\n"
-           f"Report #{res['report_id']}: {res['status'].replace('_', ' ')}, "
-           f"estimated level: {res['severity'].replace('_', ' ')} ({res['confidence']:.0%} confidence).")
+    msg = (f"Report #{res['report_id']}: {STATUS_TXT[res['status']]}\n"
+           f"Estimated water level: {SEV_TXT[res['severity']]} ({res['confidence']:.0%} confidence)")
     if res["status"] == "needs_review":
-        msg += "\nPegawai akan menyemak laporan ini. / An officer will check this report."
+        msg += "\nAn officer will check this report."
     if res["urgency"] == "high":
-        msg += "\n⚠️ Jika nyawa dalam bahaya, hubungi 999 sekarang. / If life is at risk, call 999 now."
+        msg += "\n⚠️ If life is at risk, call 999 now."
     await update.message.reply_text(msg, reply_markup=ReplyKeyboardRemove())
 
 

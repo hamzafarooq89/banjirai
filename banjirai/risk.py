@@ -60,9 +60,7 @@ def area_risk(reports, now=None, use_weather=True):
 def alert_message(area):
     rain = ""
     if area["rain_forecast"]:
-        rain = f" Hujan dijangka {area['rain_forecast']['rain_total_mm']} mm dalam 24 jam."
-    return (f"AMARAN BANJIR ({area['risk_level']}): {area['n_reports']} laporan disahkan berhampiran "
-            f"{area['lat']:.4f}, {area['lon']:.4f}. Paras paling teruk: {area['worst_severity']}.{rain} "
-            f"Elakkan kawasan ini dan ikut arahan pihak berkuasa.\n"
-            f"FLOOD ALERT ({area['risk_level']}): {area['n_reports']} verified reports near this area. "
-            f"Worst level: {area['worst_severity']}. Avoid the area and follow official instructions.")
+        rain = f" About {area['rain_forecast']['rain_total_mm']} mm of rain is expected in the next 24 hours."
+    return (f"FLOOD ALERT ({area['risk_level']}): {area['n_reports']} verified reports near "
+            f"{area['lat']:.4f}, {area['lon']:.4f}. Worst level: {area['worst_severity']}.{rain} "
+            f"Avoid this area and follow official instructions.")

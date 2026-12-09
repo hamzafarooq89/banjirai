@@ -37,7 +37,11 @@ button,.btn{min-height:44px;border-radius:8px;border:1px solid var(--line);backg
 <script>/* Set this to your BanjirAI server, e.g. "https://banjirai-api.onrender.com". Leave empty for demo mode. */ window.BANJIRAI_API = window.BANJIRAI_API || "";</script>
 
 <style>
-nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 66%,transparent);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+:root{--navh:62px}
+.page>.hero:first-child,.page>.ph:first-child,#desk>.deskTop:first-child{margin-top:calc(-1 * var(--navh));padding-top:calc(var(--navh) + clamp(40px,6vw,96px))}
+#desk>.deskTop:first-child{padding-top:calc(var(--navh) + 18px)}
+.page>.hero:first-child .wrap{padding-top:clamp(24px,4vw,64px)}
 nav .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10px max(5vw,16px)}
 .logo{font:700 22px Outfit,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:8px}
 .logo svg{width:26px;height:26px}
@@ -55,6 +59,39 @@ nav .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10
 .nb{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--alert);color:#fff;font-size:12px;text-align:center}.nb:empty{display:none}
 .navlive{font-size:13px;color:var(--mute);white-space:nowrap;padding:4px 10px;border:1px solid var(--line);border-radius:20px;margin-left:6px}.navlive.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
 .page{display:none}.page.on{display:block;animation:pin .35s ease-out}
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}@media(max-width:900px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+.ccard{background:color-mix(in srgb,var(--bg) 94%,transparent);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 10px 30px rgba(8,30,46,.07)}
+.ccard h4{font:600 17px Outfit,sans-serif;margin:0 0 8px}.ccard p{margin:0 0 8px}
+.cmain{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center}
+.qr{margin:0;text-align:center}.qr img{display:block;width:170px;height:170px;background:#fff;padding:8px;border-radius:12px;border:1px solid var(--line);image-rendering:pixelated}.qr figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+@media(max-width:760px){.cmain{grid-template-columns:minmax(0,1fr)}.qr{justify-self:start}}
+.cmain h3{font-size:clamp(26px,3vw,34px);margin:0 0 6px}.role{color:var(--mute)}
+.avatar{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#0b3d5c,#2a86c9);color:#fff;display:grid;place-items:center;font:700 34px Outfit,sans-serif}
+.cbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.cbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;color:#fff;text-decoration:none;font-weight:600}
+.cbtn.li{background:#0a66c2}.cbtn.gh{background:#24292f}.clink{font-weight:600;color:#0b6aa8}
+.csos{border-color:color-mix(in srgb,var(--alert) 40%,transparent)}.csos b{color:var(--alert)}
+.rgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:900px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+.rform{background:color-mix(in srgb,var(--bg) 94%,transparent);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px);box-shadow:0 18px 50px rgba(8,30,46,.10);display:grid;gap:24px}
+.rstep{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px}.rstep h3{font-size:20px;margin:6px 0 2px}.rstep .note{margin:0 0 10px}
+.rn{width:36px;height:36px;border-radius:50%;background:#0b3d5c;color:#fff;display:grid;place-items:center;font:600 16px Outfit,sans-serif}
+.drop{position:relative;display:grid;place-items:center;min-height:200px;border:2px dashed var(--line);border-radius:14px;background:var(--panel);cursor:pointer;overflow:hidden;text-align:center;color:var(--mute);transition:border-color .2s}
+.drop:hover,.drop.over{border-color:#2a86c9}.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}.drop b{color:#0b3d5c;font-size:17px}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rform .pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.rform input[type=text],.rform textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.rform .mapbtn{min-height:48px;font-size:15px;padding:0 16px;border-radius:10px}
+.rform .place{margin-top:10px;font-size:14px;padding:8px 12px;border-radius:10px}
+.rsubmit{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding-left:54px}.rsubmit .send{min-height:52px;padding:0 32px;font-size:17px;border-radius:12px}
+@media(max-width:600px){.rsubmit{padding-left:0}.rsubmit .send{width:100%;justify-content:center}}
+.results{display:grid;gap:12px}.results:empty{display:none}
+.results .b{max-width:none;align-self:stretch;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.5;white-space:pre-line;color:var(--ink);border:1px solid var(--line)}
+.results .b.me{background:var(--panel);display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start}.results .b.me img{width:96px;height:96px;object-fit:cover;border-radius:10px;margin:0}
+.results .b.bot{background:color-mix(in srgb,#2a86c9 8%,var(--bg));border-color:color-mix(in srgb,#2a86c9 35%,transparent)}
+.rside{display:grid;gap:14px}.rside h3{font-size:20px;margin:6px 0 0}
+.sos{background:#b51f2e;color:#fff;border-radius:16px;padding:20px}.sos b{display:block;font-size:15px;opacity:.9}.sos span{display:block;font:700 40px Outfit,sans-serif;line-height:1.1;margin:4px 0}.sos p{margin:0;font-size:14px;color:#ffe3e5}
+.rside .steps li{margin:8px 0}
+
 /* photo backgrounds: every page has a faint full-page photo and a photo banner */
 .page{position:relative;isolation:isolate}
 .page::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
@@ -74,7 +111,7 @@ nav .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10
   <button type="button" class="menu" id="menuBtn" aria-expanded="false" aria-controls="navLinks">☰ Menu</button>
   <div class="links" id="navLinks"><a href="#home">Home</a><a href="#desk">Live map</a><a href="#forecast">Forecast</a><a href="#review">Review <span class="nb" id="navRev"></span></a>
     <details class="more" id="moreNav"><summary>About</summary><div class="dd"><a href="#problem">The problem</a><a href="#how">How it works</a><a href="#sdg">SDGs</a><a href="#build">Roadmap</a></div></details>
-    <span class="navlive" id="navLive">…</span><a href="#report" class="cta">Report a flood</a></div>
+<a href="#contact">Contact</a><a href="#report" class="cta">Report a flood</a></div>
 </div></nav>
 
 <style>
@@ -342,30 +379,27 @@ nav .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10
 .town-lbl::before{display:none}
 .area-lbl{background:var(--band);color:#fff;border:0;border-radius:12px;padding:2px 10px;font:600 12px Outfit,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)}.area-lbl::before{display:none}
 </style>
-<section class="page" data-page="report" id="report" style="--img:url(img/flooded-homes.jpg)"><header class="ph" style="--img:url(img/flooded-homes.jpg)"><div class="wrap"><span class="kick">For residents</span><h2>Report a flood in under a minute</h2><p class="lede">Residents use the app they already have. In the full system this is a Telegram bot. Try it on the phone.</p></div><span class="credit">Photo: Flooded neighbourhood, New Orleans. FEMA / Jocelyn Augustino (public domain)</span></header><div class="band rep"><div class="wrap repg">
-  <div>
-    
-    
-    <ol class="steps"><li>Attach a photo of the flood near you.</li><li>Write a short message in Malay or English, for example "air paras lutut".</li><li>Type your town or tap 📍 Map and drop a pin where the flood is. No coordinates needed.</li><li>Press Send.</li><li>The bot replies with the status and, if lives are at risk, reminds you to call 999.</li></ol>
+<section class="page" data-page="report" id="report" style="--img:url(img/flooded-homes.jpg)"><header class="ph" style="--img:url(img/flooded-homes.jpg)"><div class="wrap"><span class="kick">For residents</span><h2>Report a flood in under a minute</h2><p class="lede">Send a photo, choose the place and tell us what you see. It takes less than a minute.</p></div><span class="credit">Photo: Flooded neighbourhood, New Orleans. FEMA / Jocelyn Augustino (public domain)</span></header><div class="band"><div class="wrap rgrid">
+  <form class="rform" id="f" novalidate>
+    <div class="rstep"><span class="rn">1</span><div><h3>Add a photo of the flood</h3><p class="note">A clear photo with a car, door, wall or person in it helps the AI judge the water level.</p>
+      <label class="drop" id="drop"><input type="file" id="photo" accept="image/*"><img id="prev" alt="Selected photo" hidden><span id="dropTxt"><b>Choose a photo</b><br>or drag and drop it here</span></label></div></div>
+    <div class="rstep"><span class="rn">2</span><div><h3>Where is the flood?</h3><p class="note">Type your town, or pick the exact street on the map.</p>
+      <div class="pick"><input type="text" id="town" list="townList" placeholder="Type your town, e.g. Pasir Mas" autocomplete="off" aria-label="Town or area"><button type="button" class="mapbtn" id="openMap">📍 Pick on map</button></div>
+      <datalist id="townList"></datalist>
+      <div class="place none" id="placeTxt">No place chosen yet.</div>
+      <input type="hidden" id="lat"><input type="hidden" id="lon"></div></div>
+    <div class="rstep"><span class="rn">3</span><div><h3>What do you see?</h3><p class="note">Describe the water depth and anyone who needs help.</p>
+      <textarea id="msg" rows="3" aria-label="Description">Water is at waist level and an elderly neighbour is trapped. Please help.</textarea></div></div>
+    <div class="rsubmit"><button class="send" type="submit">Send report</button><span class="note">Your report is checked within seconds.</span></div>
+    <div class="results" id="chat" aria-live="polite"></div>
+  </form>
+  <aside class="rside">
+    <div class="sos"><b>Life in danger?</b><span>Call 999</span><p>Call emergency services first. Then send a report so responders can see the flood on the map.</p></div>
+    <h3>What happens next</h3>
+    <ol class="steps"><li>The AI rates the water level in your photo and gives a confidence score.</li><li>The system checks for old or reshared photos and reads your message for urgent words.</li><li>Clear reports appear on the live map. Unsure ones go to an officer for review.</li><li>When several reports come from one area, a flood alert is raised for that area.</li></ol>
     <p class="note" id="claudeNote" hidden>Live system: Claude's vision model rates the water level in your photo, and the message check and reshared-photo check run in your browser. Saved reports appear on the live desk for everyone with the link, so do not include names, phone numbers or faces. Saving needs a Claude sign-in with Contributor access; with view access you can still run the AI check.</p>
     <p class="note" id="liveState" aria-live="polite">Connecting to the live database…</p>
-  </div>
-  <div class="phone" role="group" aria-label="BanjirAI bot chat">
-    <div class="pbar"><i></i>BanjirAI Bot</div>
-    <div class="chat" id="chat"><div class="b bot">Selamat datang ke BanjirAI. Hantar gambar banjir, tulis keterangan dan lokasi.
-Welcome. Send a flood photo, a short message and your location.
-Kecemasan / Emergency: 999</div></div>
-    <form class="inp" id="f">
-      <label>Photo<input type="file" id="photo" accept="image/*"></label>
-      <textarea id="msg" rows="2" aria-label="Message">Tolong! Air paras pinggang, warga emas terperangkap</textarea>
-      <div class="where"><span>Where is the flood?</span>
-        <div class="pick"><input type="text" id="town" list="townList" placeholder="Type your town, e.g. Pasir Mas" autocomplete="off" aria-label="Town or area"><button type="button" class="mapbtn" id="openMap">📍 Map</button></div>
-        <datalist id="townList"></datalist>
-        <div class="place none" id="placeTxt">No place chosen yet. Type your town or tap Map.</div>
-        <input type="hidden" id="lat"><input type="hidden" id="lon"></div>
-      <button class="send" type="submit">Send report</button>
-    </form>
-  </div>
+  </aside>
 </div></div></section>
 
 <style>
@@ -384,7 +418,7 @@ Kecemasan / Emergency: 999</div></div>
     <div class="st" style="--c:#2a86c9"><b>2. Photo model</b><span>A CNN rates the level, with MC dropout and temperature scaling for calibrated confidence and Grad-CAM. On this website Claude vision does this step until FloodNet is trained.</span></div>
     <div class="st" style="--c:#f08a24"><b>3. Checks</b><span>Perceptual hash for reshares, EXIF time for old photos, optional AI-generated image detector, text vs image agreement.</span></div>
     <div class="st" style="--c:#d62839"><b>4. Decision</b><span>Verified, needs review, or rejected.</span></div>
-    <div class="st" style="--c:#0b3d5c"><b>5. Risk and alert</b><span>Verified reports within 0.5 km form risk areas. Rain forecast raises the score. Alerts go out in Malay and English.</span></div>
+    <div class="st" style="--c:#0b3d5c"><b>5. Risk and alert</b><span>Verified reports within 0.5 km form risk areas. Rain forecast raises the score. Alerts go out to people nearby.</span></div>
   </div>
   <h3 style="font-size:22px;margin-bottom:8px">How we measure it</h3>
   <div class="tbl"><table><thead><tr><th>Part</th><th>Metric</th></tr></thead><tbody>
@@ -416,7 +450,8 @@ Kecemasan / Emergency: 999</div></div>
 <style>
 .bg{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px}
 .bg div{border:1px solid var(--line);border-radius:12px;padding:16px}.bg b{display:block;margin-bottom:4px}.bg span{font-size:15px;color:var(--mute)}
-footer{background:#082f47;color:#cfe4f1;padding-block:44px 28px!important}footer a{color:#fff;text-decoration:none}footer a:hover{text-decoration:underline}
+footer{background:#082f47;color:#cfe4f1;padding-block:30px 26px!important}
+.fcenter{text-align:center;display:grid;gap:6px;justify-items:center}.fcenter p{margin:0;font-size:14px;max-width:80ch}.fcopy{font:600 16px Outfit,sans-serif;color:#fff}.fcred{font-size:12.5px!important;color:#a9c8db}footer a{color:#fff;text-decoration:none}footer a:hover{text-decoration:underline}
 .fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px}@media(max-width:860px){.fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .fgrid h4{font:600 15px Outfit,sans-serif;color:#fff;margin:0 0 10px}.fgrid p,.fgrid li{font-size:14px;margin:0 0 8px;color:#cfe4f1}.fgrid ul{list-style:none;margin:0;padding:0}
 .fbrand{font:700 22px Outfit,sans-serif;color:#fff;margin-bottom:8px}.fsos{font:600 28px Outfit,sans-serif;color:#fff}
@@ -440,14 +475,18 @@ footer{background:#082f47;color:#cfe4f1;padding-block:44px 28px!important}footer
     <div class="mfoot"><span id="mPlace">No pin yet.</span><button type="button" id="mCancel">Cancel</button><button type="button" class="ok" id="mOk" disabled>Use this place</button></div>
   </div>
 </div>
-<footer class="band"><div class="wrap">
-  <div class="fgrid">
-    <div><div class="fbrand">BanjirAI</div><p>By Hamza Farooq, Sunway University. AI-verified citizen flood reports and flood risk forecasts for Malaysia. Built to support SDG 11.5: fewer deaths and losses from disasters.</p></div>
-    <div><h4>Use it</h4><ul><li><a href="#report">Report a flood</a></li><li><a href="#desk">Live map</a></li><li><a href="#forecast">Forecast</a></li><li><a href="#review">Officer review</a></li></ul></div>
-    <div><h4>About</h4><ul><li><a href="#problem">The problem</a></li><li><a href="#how">How it works</a></li><li><a href="#sdg">SDGs</a></li><li><a href="#build">Roadmap</a></li><li><a href="https://github.com/hamzafarooq89/banjirai">Source code on GitHub</a></li></ul></div>
-    <div><h4>Emergency</h4><div class="fsos">999</div><p>If life is at risk, call 999 first. BanjirAI does not replace official warnings from NADMA, JPS or MetMalaysia.</p></div>
-  </div>
-  <div class="fbase"><span>© 2026 Hamza Farooq. School of Smart Computing and Artificial Intelligence, Sunway University, No. 5, Jalan Universiti, Bandar Sunway, 47500 Selangor Darul Ehsan, Malaysia.</span><span>Photos: FEMA and NASA (public domain), <a href="#build">credits</a> · Map data © OpenStreetMap contributors · © CARTO · Esri</span></div>
+<section class="page" data-page="contact" id="contact" style="--img:url(img/kuala-lumpur.jpg)"><header class="ph" style="--img:url(img/kuala-lumpur.jpg)"><div class="wrap"><span class="kick">Get in touch</span><h2>Contact</h2><p class="lede">Questions, feedback or interest in a pilot with your district or agency? Get in touch.</p></div><span class="credit">Photo: Greater Kuala Lumpur from the ISS. NASA (public domain)</span></header>
+<div class="band"><div class="wrap cgrid">
+  <div class="ccard cmain"><div class="avatar" aria-hidden="true">HF</div><div><h3>Hamza Farooq</h3><p class="role">PhD researcher, School of Smart Computing and Artificial Intelligence<br>Sunway University, Malaysia</p><p>Creator of BanjirAI. Research in deep learning, computer vision and explainable AI.</p>
+    <div class="cbtns"><a class="cbtn li" href="https://www.linkedin.com/in/muhammad-hamza-farooq-86b902197/" target="_blank" rel="noopener">LinkedIn</a><a class="cbtn gh" href="https://github.com/hamzafarooq89" target="_blank" rel="noopener">GitHub</a></div></div><figure class="qr"><a href="https://www.linkedin.com/in/muhammad-hamza-farooq-86b902197/" target="_blank" rel="noopener"><img src="linkedin-qr.png" width="170" height="170" alt="QR code for Muhammad Hamza Farooq on LinkedIn"></a><figcaption>Scan to connect on LinkedIn</figcaption></figure></div>
+  <div class="ccard"><h4>Address</h4><p>School of Smart Computing and Artificial Intelligence<br>Sunway University<br>No. 5, Jalan Universiti, Bandar Sunway<br>47500 Selangor Darul Ehsan, Malaysia</p><a class="clink" href="https://www.google.com/maps/search/?api=1&amp;query=Sunway+University+Bandar+Sunway" target="_blank" rel="noopener">Open in Google Maps</a></div>
+  <div class="ccard"><h4>Message</h4><p>The best way to reach me is a message on LinkedIn.</p><a class="clink" href="https://www.linkedin.com/in/muhammad-hamza-farooq-86b902197/" target="_blank" rel="noopener">Send a message on LinkedIn</a><p class="note" style="margin-top:10px">Source code and issues: <a href="https://github.com/hamzafarooq89/banjirai" target="_blank" rel="noopener">github.com/hamzafarooq89/banjirai</a></p></div>
+  <div class="ccard csos"><h4>In an emergency</h4><p>Do not use this page for emergencies. Call <b>999</b>.</p></div>
+</div></div></section>
+<footer class="band"><div class="wrap fcenter">
+  <p class="fcopy">© 2026 Hamza Farooq</p>
+  <p>School of Smart Computing and Artificial Intelligence, Sunway University, No. 5, Jalan Universiti, Bandar Sunway, 47500 Selangor Darul Ehsan, Malaysia</p>
+  <p class="fcred">Photos: FEMA and NASA (public domain), <a href="#build">credits</a> · Map data © OpenStreetMap contributors · © CARTO · Esri</p>
 </div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -459,7 +498,7 @@ footer{background:#082f47;color:#cfe4f1;padding-block:44px 28px!important}footer
 {
 const SEV=["no_flood","ankle","knee","waist","above_waist"];
 const NAME={no_flood:"No flood",ankle:"Ankle",knee:"Knee",waist:"Waist",above_waist:"Above waist"};
-const MS={no_flood:"tiada banjir",ankle:"paras buku lali",knee:"paras lutut",waist:"paras pinggang",above_waist:"melebihi pinggang"};
+const MS={no_flood:"no flood",ankle:"ankle deep",knee:"knee deep",waist:"waist deep",above_waist:"above waist"};
 const COL={no_flood:"#9aa5ad",ankle:"#7cc6e8",knee:"#2a86c9",waist:"#f08a24",above_waist:"#d62839"};
 const W8={no_flood:0,ankle:1,knee:2,waist:3.5,above_waist:5};
 const LCOL={Low:"#3aa76d",Medium:"#e3b505",High:"#f08a24",Severe:"#d62839"};
@@ -468,12 +507,12 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const t0=Date.now();
 const SPOTS=[[6.1254,102.2386,"knee"],[6.1301,102.2433,"waist"],[6.1188,102.2311,"ankle"],[6.1402,102.2520,"above_waist"],[6.1100,102.2600,"knee"],[6.1340,102.2290,"waist"]];
-const TXT={ankle:"Air naik sikit depan rumah",knee:"Banjir paras lutut, jalan ditutup",waist:"Air paras pinggang, kereta tak boleh lalu",above_waist:"Tolong! Terperangkap, air paras dada"};
+const TXT={ankle:"Water rising slightly in front of the house",knee:"Knee-deep flood, the road is closed",waist:"Waist-deep water, cars cannot pass",above_waist:"Help! Trapped, water at chest level"};
 const samples=[];let sn=1;
 for(const[la,lo,lv]of SPOTS){const n=2+Math.floor(rnd()*4);for(let i=0;i<n;i++){const conf=+(0.55+rnd()*0.42).toFixed(2);const unsure=conf<0.7;
  samples.push({id:"S"+sn++,src:"sample",t:t0-rnd()*10*3600e3,lat:la+(rnd()-.5)*.004,lon:lo+(rnd()-.5)*.004,sev:lv,conf,urg:lv==="above_waist"?"high":"medium",text:TXT[lv],status:unsure?"needs_review":"verified",reasons:unsure?[`Low confidence (${conf.toFixed(2)})`]:[],thumb:null})}}
-samples.push({id:"S"+sn++,src:"sample",t:t0-2*3600e3,lat:6.1215,lon:102.2480,sev:"no_flood",conf:0.91,urg:"low",text:"Jalan basah lepas hujan",status:"rejected",reasons:["No flood visible in photo"],thumb:null});
-samples.push({id:"S"+sn++,src:"sample",t:t0-3600e3,lat:6.1310,lon:102.2440,sev:"waist",conf:0.83,urg:"medium",text:"banjir teruk",status:"needs_review",reasons:["Same photo as report S4 (hash distance 2)"],thumb:null});
+samples.push({id:"S"+sn++,src:"sample",t:t0-2*3600e3,lat:6.1215,lon:102.2480,sev:"no_flood",conf:0.91,urg:"low",text:"Road is wet after the rain",status:"rejected",reasons:["No flood visible in photo"],thumb:null});
+samples.push({id:"S"+sn++,src:"sample",t:t0-3600e3,lat:6.1310,lon:102.2440,sev:"waist",conf:0.83,urg:"medium",text:"Serious flooding here",status:"needs_review",reasons:["Same photo as report S4 (hash distance 2)"],thumb:null});
 
 let live=[],mine=[],reviews={},localRev={},db=null,dbState="connecting";
 const all=()=>[...($("showSample").checked?samples:[]),...live,...mine.filter(m=>!live.some(l=>l.id===m.id))].map(r=>({...r,status:(localRev[r.id]||reviews[r.id]||{}).status||r.status}));
@@ -731,7 +770,7 @@ function render(){
  $("areas").innerHTML=A.length?A.map((a,i)=>`<button type="button" class="area${i===focus?" on":""}" data-f="${i}"><div class="row"><span class="lvl" style="color:${LCOL[a.lvl]}">Area ${i+1}: ${a.lvl}</span><span>score ${a.score.toFixed(1)}</span></div>
   <div class="bar"><b style="width:${(a.score/mx*100).toFixed(0)}%;background:${LCOL[a.lvl]}"></b></div>
   <div class="row"><span>${a.n} verified${a.live?` (${a.live} live)`:""} · worst ${NAME[a.worst]}</span><span>📍 ${esc(nearest(a.lat,a.lon).t[0])}</span></div>
-  ${(a.lvl==="High"||a.lvl==="Severe")?`<div class="alertmsg"><b>AMARAN BANJIR (${a.lvl})</b>: ${a.n} laporan disahkan berhampiran ${esc(nearest(a.lat,a.lon).t[0])}, paras paling teruk ${MS[a.worst]}. Elakkan kawasan ini.<br><b>FLOOD ALERT</b>: avoid this area and follow official instructions.</div>`:""}</button>`).join(""):`<div class="empty">Not enough verified reports close together yet.</div>`;
+  ${(a.lvl==="High"||a.lvl==="Severe")?`<div class="alertmsg"><b>FLOOD ALERT (${a.lvl})</b>: ${a.n} verified reports near ${esc(nearest(a.lat,a.lon).t[0])}, worst level ${MS[a.worst]}. Avoid this area and follow official instructions.</div>`:""}</button>`).join(""):`<div class="empty">Not enough verified reports close together yet.</div>`;
  const F=[...ALL].sort((a,b)=>b.t-a.t).slice(0,8);
  $("feed").innerHTML=feedItems(F);void F.map(r=>`<li class="${fresh.has(r.id)?"fresh":""}"><i style="background:${COL[r.sev]}"></i><span><b>${NAME[r.sev]}</b> · ${esc(nearest(r.lat,r.lon).t[0])} · ${r.status.replace("_"," ")}<span class="tag">${r.src}</span></span><span class="ago">${ago(r.t)}</span></li>`).join("")||`<li>No reports yet.</li>`;
  const Q=ALL.filter(r=>r.status==="needs_review").sort((a,b)=>b.t-a.t);
@@ -749,13 +788,13 @@ function renderHome(ALL,A,hi,nrev){const now=Date.now(),rec=ALL.filter(r=>now-r.
  $("homeK").innerHTML=[["#desk",rec,"reports, last 12 h"],["#desk",ALL.filter(r=>r.status==="verified").length,"verified"],["#review",nrev,"waiting for review"],["#desk",hi.length,"High or Severe areas",hi.length>0],["#forecast",$("kPeak").textContent,"river peak, next 48 h",(lastFc&&lastFc.peak>=5)]]
   .map(([h,v,t,hot])=>`<a href="${h}" class="${hot?"hot":""}"><div class="num">${esc(v)}</div><span>${t}</span></a>`).join("");
  $("homeFeed").innerHTML=feedItems([...ALL].sort((a,b)=>b.t-a.t).slice(0,5));
- $("navRev").textContent=nrev||"";$("navLive").classList.toggle("ok",dbState==="live"||dbState==="api");$("navLive").textContent=dbState==="live"||dbState==="api"?"● Live":dbState==="local"?"Demo":dbState==="connecting"?"…":"Offline"}
+ $("navRev").textContent=nrev||""}
 const feedItems=F=>F.map(r=>`<li class="${fresh.has(r.id)?"fresh":""}" data-id="${esc(r.id)}" tabindex="0" style="cursor:pointer"><i style="background:${COL[r.sev]}"></i><span><b>${NAME[r.sev]}</b> · ${esc(nearest(r.lat,r.lon).t[0])} · ${r.status.replace("_"," ")}<span class="tag">${r.src}</span></span><span class="ago">${ago(r.t)}</span></li>`).join("")||`<li>No reports yet.</li>`;
 function openOnMap(e){const li=e.target.closest("li[data-id]");if(!li)return;const r=all().find(x=>x.id===li.dataset.id);if(!r)return;pendingFocus=r;if(back<12){back=12;$("back").value=12}
  if(location.hash!=="#desk")location.hash="#desk";else draw()}
 ["feed","homeFeed"].forEach(i=>{$(i).addEventListener("click",openOnMap);$(i).addEventListener("keydown",e=>{if(e.key==="Enter")openOnMap(e)})});
-const PAGES=["home","desk","forecast","report","review","problem","how","sdg","build"];
-const TITLES={home:"BanjirAI",desk:"Live map · BanjirAI",forecast:"Forecast · BanjirAI",report:"Report a flood · BanjirAI",review:"Review queue · BanjirAI",problem:"Problem · BanjirAI",how:"How it works · BanjirAI",sdg:"SDGs · BanjirAI",build:"Build · BanjirAI"};
+const PAGES=["home","desk","forecast","report","review","problem","how","sdg","build","contact"];
+const TITLES={home:"BanjirAI",desk:"Live map · BanjirAI",forecast:"Forecast · BanjirAI",report:"Report a flood · BanjirAI",review:"Review queue · BanjirAI",problem:"Problem · BanjirAI",how:"How it works · BanjirAI",sdg:"SDGs · BanjirAI",build:"Roadmap · BanjirAI",contact:"Contact · BanjirAI"};
 function route(){let h=location.hash.slice(1);if(!PAGES.includes(h))h="home";const changed=h!==currentPage;currentPage=h;
  for(const p of document.querySelectorAll(".page"))p.classList.toggle("on",p.dataset.page===h);
  for(const a of document.querySelectorAll("#navLinks a"))a.getAttribute("href")==="#"+h?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
@@ -768,7 +807,7 @@ document.addEventListener("click",e=>{const m=$("moreNav");if(m.open&&!m.contain
 function $$presets(){const r=+$("rain").value,p=$("pattern").value;for(const b of document.querySelectorAll("#presets button")){const [mm,pt]=PRESETS[b.dataset.p];b.setAttribute("aria-pressed",String(mm===r&&pt===p))}}
 
 function setState(s){dbState=s;const chip=$("liveChip"),st=$("liveState");
- const m={api:["● Live server connected","Live: reports are checked by the BanjirAI model on the server and shared with everyone."],local:["Demo mode on this device","No live server is set, so reports stay in this browser and the photo AI is off. The text and reshare checks still run."],live:["● Live database connected","Live: saved reports appear for everyone viewing this site."],offline:["Offline demo (sign in to Claude for live data)","Live database not available in this view. Sign in to Claude to see and save live reports. Sample mode only."],error:["Live database error","Could not read live reports. Showing sample data."],connecting:["Connecting…","Connecting to the live database…"]}[s];
+ const m={api:["● Live server connected","Live: reports are checked by the BanjirAI model on the server and shared with everyone."],local:["Showing sample reports","No live server is set, so reports stay in this browser and the photo AI is off. The text and reshare checks still run."],live:["● Live database connected","Live: saved reports appear for everyone viewing this site."],offline:["Offline demo (sign in to Claude for live data)","Live database not available in this view. Sign in to Claude to see and save live reports. Sample mode only."],error:["Live database error","Could not read live reports. Showing sample data."],connecting:["Connecting…","Connecting to the live database…"]}[s];
  chip.textContent=m[0];st.textContent=m[1]}
 
 /* ---------- events ---------- */
@@ -814,7 +853,11 @@ function saveLocal(){if(mode!=="local")return;try{localStorage.setItem("banjirai
 })();
 
 const chat=$("chat");
-function say(html,cls){const d=document.createElement("div");d.className="b "+cls;d.innerHTML=html;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+function say(html,cls){const d=document.createElement("div");d.className="b "+cls;d.innerHTML=html;chat.appendChild(d);try{d.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}return d}
+$("photo").addEventListener("change",()=>{const f=$("photo").files[0];if(!f)return;const pv=$("prev");pv.src=URL.createObjectURL(f);pv.hidden=false;$("dropTxt").hidden=true});
+["dragenter","dragover"].forEach(ev=>$("drop").addEventListener(ev,e=>{e.preventDefault();$("drop").classList.add("over")}));
+["dragleave","drop"].forEach(ev=>$("drop").addEventListener(ev,e=>{e.preventDefault();$("drop").classList.remove("over")}));
+$("drop").addEventListener("drop",e=>{const fl=e.dataTransfer&&e.dataTransfer.files;if(fl&&fl.length){try{$("photo").files=fl}catch(err){}$("photo").dispatchEvent(new Event("change"))}});
 const PROMPT=`You are the photo checker of BanjirAI, a flood reporting system in Malaysia. Look at the attached photo sent by a resident.
 Rate the flood water level using visible reference objects (car tyres, doors, people, walls):
 - no_flood: no standing flood water
@@ -837,21 +880,22 @@ async function aiCheck(blob){
 let busy=false;
 $("f").addEventListener("submit",async e=>{e.preventDefault();if(busy)return;
  const t=$("msg").value.slice(0,300),a=analyse(t),la=+$("lat").value,lo=+$("lon").value,file=$("photo").files[0];
- if(!file){say("Sila lampirkan gambar dahulu. / Please attach a photo first.","bot");return}
- if(!$("lat").value||!(la>0.5&&la<7.6&&lo>99&&lo<120)){say("Sila pilih lokasi banjir: taip nama bandar atau tekan 📍 Map. / Please choose where the flood is: type your town or tap 📍 Map.","bot");return}
+ chat.innerHTML="";
+ if(!file){say("Please add a photo of the flood first (step 1).","bot");return}
+ if(!$("lat").value||!(la>0.5&&la<7.6&&lo>99&&lo<120)){say("Please choose where the flood is (step 2): type your town or pick it on the map.","bot");return}
  busy=true;const btn=e.submitter||document.querySelector(".send");btn.disabled=true;
  const url=URL.createObjectURL(file);const img=new Image();img.src=url;const ok=await img.decode().then(()=>true).catch(()=>false);
- if(!ok){say("Gambar tidak dapat dibaca. / Could not read that image.","bot");busy=false;btn.disabled=false;return}
- say(`<img src="${url}" alt="Your photo">${esc(t)}\n📍 ${esc(placeName(la,lo))}`,"me");
- const wait=say("Menyemak gambar dengan AI… / Checking your photo with AI…","bot");
+ if(!ok){say("That file could not be read as an image. Please choose another photo.","bot");busy=false;btn.disabled=false;return}
+ say(`<img src="${url}" alt="Your photo"><div><b>Your report</b>\n📍 ${esc(placeName(la,lo))}\n“${esc(t)}”</div>`,"me");
+ const wait=say("Checking your photo with AI…","bot");
  const big=canvasOf(img,768),blob=await new Promise(r=>big.toBlob(r,"image/jpeg",0.85));
  const thumb=canvasOf(img,200).toDataURL("image/jpeg",0.6);
  const h=dhash(img);
  if(mode==="api"){const fd=new FormData();fd.append("image",blob,"photo.jpg");fd.append("text",t);fd.append("lat",la.toFixed(5));fd.append("lon",lo.toFixed(5));fd.append("source","web");
   try{const r=await fetch(API+"/report",{method:"POST",body:fd});if(!r.ok)throw 0;const x=await r.json();await pollApi();
-   const ST={verified:"DISAHKAN / VERIFIED",needs_review:"SEDANG DISEMAK / SENT FOR REVIEW",rejected:"TIDAK DITERIMA / NOT ACCEPTED"};const sv=SEV.includes(x.severity)?x.severity:"knee";
-   wait.innerHTML=esc(`Laporan A${x.report_id}: ${ST[x.status]||x.status}\nAnggaran paras air: ${MS[sv]} (${Math.round((+x.confidence||0)*100)}%)\nEstimated level: ${NAME[sv]} (model confidence ${Math.round((+x.confidence||0)*100)}%)${(x.reasons||[]).length?"\nNota / Notes: "+x.reasons.join("; "):""}\nDisimpan. / Saved and shown on the Live desk.${x.urgency==="high"?"\n⚠️ Jika nyawa dalam bahaya, hubungi 999 sekarang. / If life is at risk, call 999 now.":""}`)}
-  catch(err){wait.textContent="Pelayan tidak dapat dihubungi. Cuba lagi. / Could not reach the BanjirAI server. Please try again."}
+   const ST={verified:"Verified",needs_review:"Sent to an officer for review",rejected:"Not accepted"};const sv=SEV.includes(x.severity)?x.severity:"knee";
+   wait.innerHTML=esc(`Report A${x.report_id}: ${ST[x.status]||x.status}\nEstimated water level: ${NAME[sv]} (model confidence ${Math.round((+x.confidence||0)*100)}%)${(x.reasons||[]).length?"\nNotes: "+x.reasons.join("; "):""}\nSaved and shown on the live map.${x.urgency==="high"?"\n⚠️ If life is at risk, call 999 now.":""}`)}
+  catch(err){wait.textContent="Could not reach the BanjirAI server. Please try again."}
   busy=false;btn.disabled=false;return}
  const ai=await aiCheck(blob);
  const reasons=[];const pool=[...live,...mine].filter(r=>r.hash);
@@ -871,10 +915,10 @@ $("f").addEventListener("submit",async e=>{e.preventDefault();if(busy)return;
  if(db){try{await db.doc("reports/"+id).set(doc);saved=true}catch(err){saved=false}}
  if(!saved){mine.push(norm(id,doc));saveLocal()}
  render();
- const ST={verified:"DISAHKAN / VERIFIED",needs_review:"SEDANG DISEMAK / SENT FOR REVIEW",rejected:"TIDAK DITERIMA / NOT ACCEPTED"};
- wait.innerHTML=esc(`Laporan ${id}: ${ST[status]}
-${conf==null?"Tiada skor AI. / No AI score.":`Anggaran paras air: ${MS[sev]} (${Math.round(conf*100)}%)\nEstimated level: ${NAME[sev]} (AI confidence ${Math.round(conf*100)}%)`}${ai.why?"\nAI: "+ai.why:""}${reasons.length?"\nNota / Notes: "+reasons.join("; "):""}
-${saved?"Disimpan dan dipaparkan di Live desk. / Saved and shown on the Live desk.":mode==="local"?"Disimpan dalam pelayar ini sahaja (mod demo). / Saved in this browser only (demo mode).":"Tidak disimpan ke pangkalan data (perlu akses Contributor). Hanya kelihatan pada skrin anda. / Not saved to the live database (needs Contributor access). Shown on your screen only."}${a.urg==="high"?"\n⚠️ Jika nyawa dalam bahaya, hubungi 999 sekarang. / If life is at risk, call 999 now.":""}`);
+ const ST={verified:"Verified",needs_review:"Sent to an officer for review",rejected:"Not accepted"};
+ wait.innerHTML=esc(`Report ${id}: ${ST[status]}
+${conf==null?"No AI score for this report.":`Estimated water level: ${NAME[sev]} (AI confidence ${Math.round(conf*100)}%)`}${ai.why?"\nAI: "+ai.why:""}${reasons.length?"\nNotes: "+reasons.join("; "):""}
+${saved?"Saved and shown on the live map.":mode==="local"?"Saved in this browser only (no live server connected yet).":"Not saved to the live database (needs Contributor access). Shown on your screen only."}${a.urg==="high"?"\n⚠️ If life is at risk, call 999 now.":""}`);
  busy=false;btn.disabled=false});
 $("legend").innerHTML=`<b>Water level (number on pin)</b>`+SEV.slice(1).map((k,j)=>`<span><i style="background:${COL[k]}"></i>${j+1} · ${NAME[k]}</span>`).join("")+`<span><i style="background:#fff;outline:2px dashed #0d1b26"></i>Waiting for review</span><span>Faded pin = lower AI confidence</span>`;
 route();

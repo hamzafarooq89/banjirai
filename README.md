@@ -188,4 +188,6 @@ The website's background photos are in the public domain: FEMA photos (works of 
 
 © 2026 Hamza Farooq, School of Smart Computing and Artificial Intelligence, Sunway University, No. 5, Jalan Universiti, Bandar Sunway, 47500 Selangor Darul Ehsan, Malaysia.
 
+Contact: [LinkedIn](https://www.linkedin.com/in/muhammad-hamza-farooq-86b902197/) · [GitHub](https://github.com/hamzafarooq89)
+
 The source code is released under the Apache License 2.0 (see `LICENSE`).
