@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="author" content="Hamza Farooq, Sunway University">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BanjirAI Flood Desk</title>
 <meta name="claude:search" content="A full website for BanjirAI, an AI-verified citizen flood reporting system for Malaysia that supports SDG 11.5. It has a flooded-street illustration, the problem and users, a live responder desk with a report plot, risk areas and a review queue, a phone chat where residents send a flood report, how the AI works, and the SDG links. Similar to a disaster map, crisis dashboard or civic tech landing page.">
@@ -53,7 +54,20 @@ nav .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10
  .links a,.more summary{width:100%}.more{width:100%}.dd{position:static;box-shadow:none;border:0;padding:0 0 0 12px;min-width:0}.links a.cta{margin:6px 0 0;justify-content:center}.navlive{padding:6px 10px}}
 .nb{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--alert);color:#fff;font-size:12px;text-align:center}.nb:empty{display:none}
 .navlive{font-size:13px;color:var(--mute);white-space:nowrap;padding:4px 10px;border:1px solid var(--line);border-radius:20px;margin-left:6px}.navlive.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
-.page{display:none}.page.on{display:block;animation:pin .35s ease-out}@keyframes pin{from{opacity:0;transform:translateY(8px)}}
+.page{display:none}.page.on{display:block;animation:pin .35s ease-out}
+/* photo backgrounds: every page has a faint full-page photo and a photo banner */
+.page{position:relative;isolation:isolate}
+.page::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 70%,transparent) 0,color-mix(in srgb,var(--bg) 90%,transparent) 520px,color-mix(in srgb,var(--bg) 93%,transparent) 100%),var(--img,none) center top/cover no-repeat}
+.ph{position:relative;color:#fff;background:linear-gradient(100deg,rgba(6,28,44,.92) 0%,rgba(6,28,44,.72) 45%,rgba(6,28,44,.30) 100%),var(--img,none) center/cover no-repeat,#0b3d5c;padding:clamp(56px,8vw,112px) max(5vw,16px) clamp(40px,5vw,64px)}
+.ph .wrap{position:relative}.ph h2{color:#fff;font-size:clamp(32px,4.4vw,54px);max-width:18ch;text-wrap:balance}
+.ph p{color:#d9e9f3;max-width:62ch;font-size:clamp(16px,1.4vw,19px);margin:12px 0 0}
+.ph .kick{display:inline-block;font-size:13px;font-weight:600;color:#bfe3f7;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:4px 12px;margin-bottom:14px}
+.credit{position:absolute;right:max(2vw,10px);bottom:8px;font-size:11px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6);max-width:60%;text-align:right}
+.who,.card,.area,.item,.st,.bg div,.sdg,.feed li{backdrop-filter:none}
+.who,.bg div,.card{background:color-mix(in srgb,var(--bg) 92%,transparent)}
+@media(max-width:600px){.credit{position:static;display:block;margin-top:18px;max-width:none;text-align:left}}
+@keyframes pin{from{opacity:0;transform:translateY(8px)}}
 </style>
 <nav><div class="wrap">
   <a class="logo" href="#home"><svg viewBox="0 0 26 26"><rect x="11" y="2" width="4" height="22" rx="1" fill="#0b3d5c"/><rect x="11" y="6" width="4" height="3" fill="#d62839"/><rect x="11" y="11" width="4" height="3" fill="#f08a24"/><rect x="11" y="16" width="4" height="3" fill="#2a86c9"/><path d="M1 20q3-3 6 0t6 0 6 0 6 0v6H1z" fill="#4fb3e8"/></svg>BanjirAI</a>
@@ -64,8 +78,9 @@ nav .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10
 </div></nav>
 
 <style>
-.hero{position:relative;background:linear-gradient(#0b3d5c,#16577d 60%,#2b6f93);color:#fff;overflow:hidden}
-.hero .wrap{position:relative;z-index:1;padding:clamp(40px,6vw,88px) max(5vw,16px) 0}
+.hero{position:relative;background:linear-gradient(100deg,rgba(6,28,44,.94) 0%,rgba(6,28,44,.75) 42%,rgba(6,28,44,.25) 100%),url(img/flood-road.jpg) center/cover no-repeat,#0b3d5c;color:#fff;overflow:hidden;min-height:min(78vh,720px);display:flex;align-items:center}
+.hero .wrap{width:100%}
+.hero .wrap{position:relative;z-index:1;padding:clamp(56px,7vw,110px) max(5vw,16px)}
 .hero h1{font-size:clamp(36px,5.2vw,60px);max-width:16ch;text-wrap:balance}
 .hero p{max-width:52ch;color:#d4e7f3;font-size:18px;margin:16px 0 22px}
 .cta{display:flex;gap:10px;flex-wrap:wrap}
@@ -73,24 +88,15 @@ nav .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10
 .scene{display:block;width:100%;height:clamp(220px,30vw,360px);margin-top:-10px}
 .wave{animation:drift 9s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(-40px)}}
 </style>
-<section class="page" data-page="home" id="home">
+<section class="page" data-page="home" id="home" style="--img:url(img/kelantan-river.jpg)">
 <header class="hero">
   <div class="wrap">
+    <span class="kick" style="display:inline-block;font-size:13px;font-weight:600;color:#bfe3f7;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:4px 12px;margin-bottom:16px">AI for flood disaster risk reduction · Malaysia · SDG 11.5</span>
     <h1>Fast, verified flood reports that help rescue teams reach people sooner</h1>
     <p>Residents send a photo. AI checks it, estimates the water level, gives a confidence score and puts it on a live map for responders in Malaysia.</p>
     <div class="cta"><a class="btn" href="#desk">Open the live desk</a><a class="btn ghost" href="#report">Send a test report</a></div>
   </div>
-  <svg class="scene" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs><linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6a3e"/><stop offset="1" stop-color="#5b4426"/></linearGradient>
-    <g id="house"><rect x="0" y="40" width="120" height="140" fill="#e8eef2"/><rect x="0" y="40" width="40" height="140" fill="#cfd9e0"/><path d="M-10 44 60 0 130 44z" fill="#9c3d2e"/><rect x="20" y="70" width="26" height="30" fill="#2b6f93"/><rect x="72" y="70" width="26" height="30" fill="#2b6f93"/><rect x="48" y="120" width="26" height="60" fill="#5b4426"/></g></defs>
-    <g opacity=".35"><use href="#house" transform="translate(60 120) scale(.8)"/><use href="#house" transform="translate(900 110) scale(.85)"/></g>
-    <use href="#house" transform="translate(200 120)"/><use href="#house" transform="translate(380 140) scale(.9)"/><use href="#house" transform="translate(1000 130)"/>
-    <rect x="700" y="160" width="74" height="40" rx="10" fill="#d62839"/><rect x="712" y="146" width="48" height="22" rx="6" fill="#b51f2e"/><circle cx="716" cy="202" r="12" fill="#222"/><circle cx="758" cy="202" r="12" fill="#222"/>
-    <g transform="translate(600 40)"><rect x="0" y="0" width="16" height="300" fill="#f4f6f7"/><rect x="0" y="60" width="16" height="40" fill="#d62839"/><rect x="0" y="100" width="16" height="40" fill="#f08a24"/><rect x="0" y="140" width="16" height="40" fill="#2a86c9"/><rect x="0" y="180" width="16" height="40" fill="#7cc6e8"/>
-      <text x="26" y="86" fill="#fff" font-size="14" font-family="Inter">Above waist</text><text x="26" y="126" fill="#fff" font-size="14" font-family="Inter">Waist</text><text x="26" y="166" fill="#fff" font-size="14" font-family="Inter">Knee</text><text x="26" y="206" fill="#fff" font-size="14" font-family="Inter">Ankle</text></g>
-    <path class="wave" d="M-60 245q50-14 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0v130h-1400z" fill="url(#wt)" opacity=".92"/>
-    <path class="wave" d="M-60 262q50-10 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0v100h-1400z" fill="#6e5230" opacity=".6"/>
-  </svg>
+  <span class="credit">Photo: Flooded road, Missouri. FEMA / John Shea (public domain)</span>
 </header>
 <style>
 .now{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
@@ -127,20 +133,20 @@ nav .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10
 .gap{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:16px}
 .gap div{border-left:3px solid var(--band);padding-left:12px;font-size:15px}
 </style>
-<section class="band page" data-page="problem" id="problem"><div class="wrap">
-  <h2>The problem</h2>
-  <p class="lede">During floods, people post photos and messages online, but responders cannot quickly tell which posts are real, recent or urgent. Official warnings cover river basins and districts, not streets.</p>
+<section class="page" data-page="problem" id="problem" style="--img:url(img/rescue-team.jpg)"><header class="ph" style="--img:url(img/rescue-team.jpg)"><div class="wrap"><span class="kick">The problem</span><h2>The problem</h2><p class="lede">During floods, people post photos and messages online, but responders cannot quickly tell which posts are real, recent or urgent. Official warnings cover river basins and districts, not streets.</p></div><span class="credit">Photo: Search and rescue team, New Orleans. FEMA / Jocelyn Augustino (public domain)</span></header><div class="band"><div class="wrap">
+  
+  
   <div class="cols">
     <div class="who"><h3>Residents</h3><dl><dt>Problem</dt><dd>They do not know which roads are flooded or how deep the water is near them. Rumours and old photos spread.</dd><dt>Need</dt><dd>An easy way to report, and a live view of real conditions nearby.</dd></dl></div>
     <div class="who"><h3>Responders</h3><dl><dt>Problem</dt><dd>Too many calls and posts at once. Teams can go to the wrong place or arrive late.</dd><dt>Need</dt><dd>Checked reports, sorted by severity, with a confidence score.</dd></dl></div>
     <div class="who"><h3>Volunteers and NGOs</h3><dl><dt>Problem</dt><dd>Some areas get too much aid while others get none.</dd><dt>Need</dt><dd>A view of where people are trapped or asking for help.</dd></dl></div>
   </div>
   <div class="gap"><div><b>First,</b> platforms like PetaBencana.id confirm reports by asking the user, not by checking the photo.</div><div><b>Second,</b> current photo models give one value with no confidence, so officials cannot tell which reports to trust.</div><div><b>Lastly,</b> Malaysia has no AI-based citizen flood reporting system linked to responders.</div></div>
-</div></section>
+</div></div></section>
 
 <style>
 .deskTop{background:var(--band);color:#fff}
-#desk .deskTop{padding-block:18px 16px}#desk .dtop h2{font-size:clamp(22px,2.4vw,30px);margin:0}#desk .kpis{margin-top:12px;gap:10px}#desk .kpi .num{font-size:clamp(22px,2.4vw,30px)}#desk .kpi span{font-size:13px}#desk .deskTop .note{margin-top:8px}
+#desk .deskTop{padding-block:18px 16px;position:relative;background:linear-gradient(100deg,rgba(6,28,44,.94),rgba(6,28,44,.80) 55%,rgba(6,28,44,.55)),url(img/kelantan-river.jpg) center 40%/cover no-repeat,#0b3d5c}#desk .dtop h2{font-size:clamp(22px,2.4vw,30px);margin:0}#desk .kpis{margin-top:12px;gap:10px}#desk .kpi .num{font-size:clamp(22px,2.4vw,30px)}#desk .kpi span{font-size:13px}#desk .deskTop .note{margin-top:8px}
 .dtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px}.dtop h2{margin-right:auto}
 .clock{font-size:14px;color:#cfe4f1;font-variant-numeric:tabular-nums}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:18px}
@@ -182,7 +188,7 @@ nav .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.v{border-color:var(--ok);color:var(--ok)}.x{border-color:var(--alert);color:var(--alert)}
 .empty{color:var(--mute);font-size:14px;padding:12px 0}
 #liveChip{font-weight:600;color:#fff}.tag{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:6px}
-.fc{background:var(--panel);border-block:1px solid var(--line)}
+.fc{background:transparent}
 .scen{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin-bottom:20px}
 .scen .presets{display:flex;flex-wrap:wrap;gap:6px}
 .scen .presets button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
@@ -237,7 +243,7 @@ nav .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10
 @media(max-width:860px){.below{grid-template-columns:minmax(0,1fr)}.ov-tl{left:12px;right:12px;top:auto;bottom:150px}.ov-tr{top:12px}.ov-bl{display:none}.card-pop{top:auto;bottom:70px;max-height:55%}}
 @media(max-width:600px){.seg button{padding:0 7px;font-size:12px}.mbtns .txt{display:none}}
 </style>
-<section class="page" data-page="desk" id="desk">
+<section class="page" data-page="desk" id="desk" style="--img:url(img/kelantan-river.jpg)">
   <div class="band deskTop"><div class="wrap">
     <div class="dtop"><h2 id="finding">Live responder desk</h2><span class="clock" id="clock"></span></div>
     <div class="kpis">
@@ -269,10 +275,10 @@ nav .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10
         <div class="areas" id="areas"></div></div><div><h3>Live feed</h3><p class="note">Newest reports first. Click one to see it on the map.</p><ol class="feed" id="feed"></ol></div><p class="note" id="mapNote" style="margin:18px 0 0">Pins show the water level (1 ankle to 4 above waist). Switch Street, Light, Dark or Satellite at the top right, turn on Heat or Clusters, and press ▶ to replay the last 12 hours. Map data © OpenStreetMap contributors, © CARTO; imagery © Esri.</p></aside></div>
 </section>
 
-<section class="page" data-page="forecast" id="forecast">
+<section class="page" data-page="forecast" id="forecast" style="--img:url(img/typhoon.jpg)"><header class="ph" style="--img:url(img/typhoon.jpg)"><div class="wrap"><span class="kick">Forecast</span><h2 id="fcTitle">Forecast, next 48 hours</h2><p class="lede">Pick a rain scenario or set your own. The river and risk forecasts rerun at once and again whenever a new report arrives.</p></div><span class="credit">Photo: Eye of Typhoon Ragasa from the ISS. NASA (public domain)</span></header>
   <div class="band fc"><div class="wrap">
-    <h2 id="fcTitle">Forecast, next 48 hours</h2>
-    <p class="lede">Pick a rain scenario or set your own. The river and risk forecasts rerun at once and again whenever a new report arrives.</p>
+    
+    
     <div class="scen">
       <div class="presets" id="presets"><button type="button" data-p="dry">Dry spell</button><button type="button" data-p="normal">Normal monsoon</button><button type="button" data-p="heavy">Heavy monsoon</button><button type="button" data-p="extreme">Extreme</button></div>
       <label for="rain"><span style="white-space:nowrap">Rain next 24 h: <b id="rainV">60</b> mm</span><input type="range" id="rain" min="0" max="300" step="5" value="60"></label>
@@ -293,17 +299,17 @@ nav .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10
     </div>
   </div></div>
 </section>
-<section class="page" data-page="review" id="review">
+<section class="page" data-page="review" id="review" style="--img:url(img/airboat-rescue.jpg)"><header class="ph" style="--img:url(img/airboat-rescue.jpg)"><div class="wrap"><span class="kick">Officer review</span><h2>Review queue</h2><p class="lede">Reports the AI was unsure about, or that failed a check. An officer (page owner or Editor) verifies or rejects each one; the decision is saved for everyone.</p></div><span class="credit">Photo: Airboat rescue, New Orleans. FEMA / Jocelyn Augustino (public domain)</span></header>
   <div class="band"><div class="wrap">
-    <h2>Review queue</h2>
-    <p class="note">Reports the AI was unsure about, or that failed a check. An officer (page owner or Editor) verifies or rejects each one; the decision is saved for everyone.</p>
+    
+    
     <div class="okey" id="okeyRow"><label for="officerKey" class="note">Officer key (needed to verify or reject on the live server)</label><input type="password" id="officerKey" autocomplete="off"></div>
     <div class="q" id="queue"></div>
   </div></div>
 </section>
 
 <style>
-.rep{background:var(--panel);border-block:1px solid var(--line)}
+.rep{background:transparent}
 .repg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:40px;align-items:center}
 @media(max-width:860px){.repg{grid-template-columns:minmax(0,1fr)}}
 .steps{margin:0;padding-left:20px}.steps li{margin:8px 0}
@@ -336,10 +342,10 @@ nav .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10
 .town-lbl::before{display:none}
 .area-lbl{background:var(--band);color:#fff;border:0;border-radius:12px;padding:2px 10px;font:600 12px Outfit,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)}.area-lbl::before{display:none}
 </style>
-<section class="band rep page" data-page="report" id="report"><div class="wrap repg">
+<section class="page" data-page="report" id="report" style="--img:url(img/search-rescue.jpg)"><header class="ph" style="--img:url(img/search-rescue.jpg)"><div class="wrap"><span class="kick">For residents</span><h2>Report a flood in under a minute</h2><p class="lede">Residents use the app they already have. In the full system this is a Telegram bot. Try it on the phone.</p></div><span class="credit">Photo: Search and rescue volunteers. FEMA / Andrea Booher (public domain)</span></header><div class="band rep"><div class="wrap repg">
   <div>
-    <h2>Report a flood in under a minute</h2>
-    <p class="lede">Residents use the app they already have. In the full system this is a Telegram bot. Try it on the phone.</p>
+    
+    
     <ol class="steps"><li>Attach a photo of the flood near you.</li><li>Write a short message in Malay or English, for example "air paras lutut".</li><li>Type your town or tap 📍 Map and drop a pin where the flood is. No coordinates needed.</li><li>Press Send.</li><li>The bot replies with the status and, if lives are at risk, reminds you to call 999.</li></ol>
     <p class="note" id="claudeNote" hidden>Live system: Claude's vision model rates the water level in your photo, and the message check and reshared-photo check run in your browser. Saved reports appear on the live desk for everyone with the link, so do not include names, phone numbers or faces. Saving needs a Claude sign-in with Contributor access; with view access you can still run the AI check.</p>
     <p class="note" id="liveState" aria-live="polite">Connecting to the live database…</p>
@@ -360,7 +366,7 @@ Kecemasan / Emergency: 999</div></div>
       <button class="send" type="submit">Send report</button>
     </form>
   </div>
-</div></section>
+</div></div></section>
 
 <style>
 .flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:8px 0 28px;counter-reset:s}
@@ -370,9 +376,9 @@ Kecemasan / Emergency: 999</div></div>
 .st b{font:600 18px Outfit,sans-serif;display:block;margin-bottom:4px}.st span{font-size:15px;color:var(--mute)}
 .tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}
 </style>
-<section class="band page" data-page="how" id="how"><div class="wrap">
-  <h2>How the AI decides</h2>
-  <p class="lede">Every report passes through five stations. Uncertain or suspicious reports always go to a person.</p>
+<section class="page" data-page="how" id="how" style="--img:url(img/city-lights.jpg)"><header class="ph" style="--img:url(img/city-lights.jpg)"><div class="wrap"><span class="kick">How it works</span><h2>How the AI decides</h2><p class="lede">Every report passes through five stations. Uncertain or suspicious reports always go to a person.</p></div><span class="credit">Photo: Southern Thailand and Malaysia at night from the ISS. NASA (public domain)</span></header><div class="band"><div class="wrap">
+  
+  
   <div class="flow">
     <div class="st" style="--c:#7cc6e8"><b>1. Intake</b><span>Photo, message and location from Telegram or the web form.</span></div>
     <div class="st" style="--c:#2a86c9"><b>2. Photo model</b><span>A CNN rates the level, with MC dropout and temperature scaling for calibrated confidence and Grad-CAM. On this website Claude vision does this step until FloodNet is trained.</span></div>
@@ -388,7 +394,7 @@ Kecemasan / Emergency: 999</div></div>
     <tr><td>Forensics</td><td>Recall on reshared and AI-generated flood photos</td></tr>
     <tr><td>Next-day forecast</td><td>ROC-AUC, PR-AUC, Brier score on later years</td></tr>
     <tr><td>System</td><td>Time from report to map</td></tr></tbody></table></div>
-</div></section>
+</div></div></section>
 
 <style>
 .sdgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -397,15 +403,15 @@ Kecemasan / Emergency: 999</div></div>
 .sdg .num{font-size:44px;font-weight:700}.sdg h3{font-size:20px;margin:6px 0 8px}.sdg p{margin:0;font-size:15px;color:rgba(255,255,255,.92)}
 .sdg.main{outline:4px solid var(--ink);outline-offset:3px}
 </style>
-<section class="band page" data-page="sdg" id="sdg" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
-  <h2>Sustainable Development Goals</h2>
-  <p class="lede">BanjirAI mainly serves SDG 11, Target 11.5, and supports two more.</p>
+<section class="page" data-page="sdg" id="sdg" style="--img:url(img/kuala-lumpur.jpg)"><header class="ph" style="--img:url(img/kuala-lumpur.jpg)"><div class="wrap"><span class="kick">Sustainable Development Goals</span><h2>Sustainable Development Goals</h2><p class="lede">BanjirAI mainly serves SDG 11, Target 11.5, and supports two more.</p></div><span class="credit">Photo: Greater Kuala Lumpur from the ISS. NASA (public domain)</span></header><div class="band"><div class="wrap">
+  
+  
   <div class="sdgs">
     <div class="sdg main" style="--c:#c76c0d"><div class="num">11.5</div><h3>Sustainable cities and communities (main)</h3><p>Reduce deaths and economic losses from disasters. Faster, checked reports help rescue teams reach people sooner.</p></div>
     <div class="sdg" style="--c:#3f7e44"><div class="num">13.1</div><h3>Climate action</h3><p>Strengthen resilience to climate-related hazards. Communities get a better tool for worsening floods.</p></div>
     <div class="sdg" style="--c:#c4501a"><div class="num">9.c</div><h3>Industry, innovation and infrastructure</h3><p>Increase access to ICT. The tool works on common apps like Telegram.</p></div>
   </div>
-</div></section>
+</div></div></section>
 
 <style>
 .bg{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px}
@@ -416,16 +422,16 @@ footer{background:#082f47;color:#cfe4f1;padding-block:44px 28px!important}footer
 .fbrand{font:700 22px Outfit,sans-serif;color:#fff;margin-bottom:8px}.fsos{font:600 28px Outfit,sans-serif;color:#fff}
 .fbase{border-top:1px solid rgba(255,255,255,.15);margin-top:28px;padding-top:16px;font-size:13px;color:#a9c8db;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 </style>
-<section class="band page" data-page="build" id="build"><div class="wrap">
-  <h2>What is built, and what comes next</h2>
-  <p class="lede">The full system is a Python package. This website shows the responder desk and the reporting flow.</p>
+<section class="page" data-page="build" id="build" style="--img:url(img/flood-road.jpg)"><header class="ph" style="--img:url(img/flood-road.jpg)"><div class="wrap"><span class="kick">Roadmap</span><h2>What is built, and what comes next</h2><p class="lede">The full system is a Python package. This website shows the responder desk and the reporting flow.</p></div><span class="credit">Photo: Flooded road, Missouri. FEMA / John Shea (public domain)</span></header><div class="band"><div class="wrap">
+  
+  
   <div class="bg">
     <div><b>Built</b><span>FloodNet photo model with calibration, MC dropout, Grad-CAM, forensics, text analysis, risk clustering, next-day station forecast, FastAPI, Telegram bot, Streamlit dashboard.</span></div>
     <div><b>Data needed</b><span>Labelled Malaysian flood photos (Kelantan, Terengganu, Klang Valley) and JPS station history for the forecast model.</span></div>
     <div><b>Next</b><span>Train on real photos, add WhatsApp intake, move to PostgreSQL with PostGIS, pilot with one district disaster committee.</span></div>
     <div><b>Limits</b><span>Rain and risk thresholds are starting values to be set with MetMalaysia and JPS. A person reviews every uncertain report.</span></div>
   </div>
-</div></section>
+<h3 style="font-size:22px;margin:36px 0 10px" id="credits">Photo credits</h3><p class="note">All background photos are in the public domain. FEMA photos are works of the U.S. federal government (via Wikimedia Commons). NASA photos were taken from the International Space Station and are not copyrighted.</p><ul class="note" style="columns:2 18em;padding-left:18px"><li>Flooded road, Missouri. FEMA / John Shea</li><li>Search and rescue team, New Orleans. FEMA / Jocelyn Augustino</li><li>Search and rescue volunteers. FEMA / Andrea Booher</li><li>Airboat rescue, New Orleans. FEMA / Jocelyn Augustino</li><li>Kelantan River and Kota Bharu from the ISS. NASA</li><li>Eye of Typhoon Ragasa from the ISS. NASA</li><li>Greater Kuala Lumpur from the ISS. NASA</li><li>Southern Thailand and Malaysia at night from the ISS. NASA</li></ul></div></div></section>
 <div class="modal" id="mapModal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="mbox">
     <div class="mhead"><h3 id="mTitle">Tap where the flood is</h3><p class="note" style="margin:4px 0 0">Zoom in with two fingers or the + button. Tap the map to drop the pin. Town names help you find your place.</p></div>
@@ -436,12 +442,12 @@ footer{background:#082f47;color:#cfe4f1;padding-block:44px 28px!important}footer
 </div>
 <footer class="band"><div class="wrap">
   <div class="fgrid">
-    <div><div class="fbrand">BanjirAI</div><p>AI-verified citizen flood reports and flood risk forecasts for Malaysia. Built to support SDG 11.5: fewer deaths and losses from disasters.</p></div>
+    <div><div class="fbrand">BanjirAI</div><p>By Hamza Farooq, Sunway University. AI-verified citizen flood reports and flood risk forecasts for Malaysia. Built to support SDG 11.5: fewer deaths and losses from disasters.</p></div>
     <div><h4>Use it</h4><ul><li><a href="#report">Report a flood</a></li><li><a href="#desk">Live map</a></li><li><a href="#forecast">Forecast</a></li><li><a href="#review">Officer review</a></li></ul></div>
     <div><h4>About</h4><ul><li><a href="#problem">The problem</a></li><li><a href="#how">How it works</a></li><li><a href="#sdg">SDGs</a></li><li><a href="#build">Roadmap</a></li><li><a href="https://github.com/hamzafarooq89/banjirai">Source code on GitHub</a></li></ul></div>
     <div><h4>Emergency</h4><div class="fsos">999</div><p>If life is at risk, call 999 first. BanjirAI does not replace official warnings from NADMA, JPS or MetMalaysia.</p></div>
   </div>
-  <div class="fbase"><span>BanjirAI prototype · SDG 11.5, 13.1, 9.c</span><span>Map data © OpenStreetMap contributors · © CARTO · Esri</span></div>
+  <div class="fbase"><span>© 2026 Hamza Farooq. School of Smart Computing and Artificial Intelligence, Sunway University, No. 5, Jalan Universiti, Bandar Sunway, 47500 Selangor Darul Ehsan, Malaysia.</span><span>Photos: FEMA and NASA (public domain), <a href="#build">credits</a> · Map data © OpenStreetMap contributors · © CARTO · Esri</span></div>
 </div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
